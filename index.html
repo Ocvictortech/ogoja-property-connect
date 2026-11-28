@@ -1172,6 +1172,14 @@
         providerName: row.provider_name,
         phone: row.phone_number,
         whatsapp: row.whatsapp_number,
+        // The property details page uses a nested provider object.
+        provider: {
+          name: row.provider_name || "Property provider",
+          type: row.provider_type || "",
+          phone: row.phone_number || "",
+          whatsapp: row.whatsapp_number || "",
+          isDemoContact: false
+        },
         status: "Approved",
         availability: "Available",
         images: Array.isArray(row.images) ? row.images : [],
@@ -1642,7 +1650,7 @@
 
     // ==================== PROPERTY DETAILS PAGE ====================
     function renderPropertyDetails(id) {
-      const prop = properties.find(p => p.id === id);
+      const prop = properties.find(p => String(p.id) === String(id));
       const container = document.getElementById("property-details-content");
 
       // Enforce public visibility rule on direct details view
@@ -1664,6 +1672,10 @@
         `;
         return;
       }
+
+      // Clear previous content immediately so a rendering error cannot leave
+      // another property's details visible on this page.
+      container.innerHTML = "";
 
       const isSaved = state.savedIds.includes(prop.id);
 
