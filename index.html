@@ -808,6 +808,14 @@
           <div class="flex items-center justify-between gap-3 mb-3"><h2 class="text-base font-bold text-slate-900">Property reactivation requests</h2><span id="opc-admin-reactivation-count" class="text-xs font-semibold text-slate-500">Loading...</span></div>
           <div id="opc-admin-reactivation-requests" class="space-y-3"><div class="bg-white border rounded-xl p-5 text-sm text-slate-500">Loading reactivation requests...</div></div>
         </div>
+        <div class="mt-8 mb-8">
+          <div class="flex items-center justify-between gap-3 mb-3"><h2 class="text-base font-bold text-slate-900">Property removal requests</h2><span id="opc-admin-removal-count" class="text-xs font-semibold text-slate-500">Loading...</span></div>
+          <div id="opc-admin-removal-requests" class="space-y-3"><div class="bg-white border rounded-xl p-5 text-sm text-slate-500">Loading removal requests...</div></div>
+        </div>
+        <div class="mt-8 mb-8">
+          <div class="flex items-center justify-between gap-3 mb-3"><h2 class="text-base font-bold text-slate-900">Archived properties</h2><span id="opc-admin-archive-count" class="text-xs font-semibold text-slate-500">Loading...</span></div>
+          <div id="opc-admin-archive-list" class="space-y-3"><div class="bg-white border rounded-xl p-5 text-sm text-slate-500">Loading archive history...</div></div>
+        </div>
         <div class="mt-8">
           <div class="flex items-center justify-between gap-3 mb-3">
             <h2 class="text-base font-bold text-slate-900">Property listing review</h2>
@@ -1445,18 +1453,30 @@
         (reactivationRows || []).forEach(request => {
           if (!latestReactivationByProperty[request.property_id]) latestReactivationByProperty[request.property_id] = request;
         });
-        const counts = { total: rows.length, pending: 0, published: 0, unavailable: 0, rejected: 0 };
+        const { data: removalRows, error: removalError } = await opcSupabase
+          .from("opc_property_removal_requests")
+          .select("id, property_id, status, reason, created_at, reviewed_at, admin_notes")
+          .eq("advertiser_user_id", userId)
+          .order("created_at", { ascending: false });
+        if (removalError) throw removalError;
+        const latestRemovalByProperty = {};
+        (removalRows || []).forEach(request => {
+          if (!latestRemovalByProperty[request.property_id]) latestRemovalByProperty[request.property_id] = request;
+        });
+        const counts = { total: rows.length, pending: 0, published: 0, unavailable: 0, rejected: 0, archived: 0 };
         rows.forEach(property => {
           if (property.status === "pending_review") counts.pending++;
           if (property.status === "approved" && property.availability === "available") counts.published++;
           if (property.status === "approved" && property.availability === "unavailable") counts.unavailable++;
           if (property.status === "rejected") counts.rejected++;
+          if (property.status === "archived") counts.archived++;
         });
         const tiles = [
           ["Total listings", counts.total, "bg-slate-50 border-slate-200"],
           ["Pending review", counts.pending, "bg-amber-50 border-amber-200"],
           ["Published", counts.published, "bg-emerald-50 border-emerald-200"],
-          ["Unavailable", counts.unavailable, "bg-orange-50 border-orange-200"]
+          ["Unavailable", counts.unavailable, "bg-orange-50 border-orange-200"],
+          ["Archived", counts.archived, "bg-slate-100 border-slate-300"]
         ];
         countsBox.innerHTML = tiles.map(([label, value, style]) => `<div class="rounded-xl border ${style} p-3"><div class="text-xl font-bold text-slate-900">${value}</div><div class="text-[11px] text-slate-600">${label}</div></div>`).join("");
         if (!rows.length) {
@@ -1472,6 +1492,7 @@
           const safePropertyId = String(property.id).replace(/[^a-zA-Z0-9-]/g, "");
           const editButton = property.status === "approved" ? `<button type="button" onclick="openPropertyEditModal('${safePropertyId}')" class="text-xs font-semibold text-opc-purple hover:underline">Request edit</button>` : "";
           const latestRequest = latestReactivationByProperty[property.id];
+          const latestRemoval = latestRemovalByProperty[property.id];
           let availabilityAction = "";
           if (property.status === "approved" && property.availability === "available") {
             availabilityAction = `<button type="button" onclick="markPropertyUnavailable('${safePropertyId}')" class="text-xs font-semibold text-rose-700 hover:underline">Mark unavailable</button>`;
@@ -1483,7 +1504,16 @@
               availabilityAction = `${requestStatus}<button type="button" onclick="requestPropertyReactivation('${safePropertyId}')" class="text-xs font-semibold text-opc-blue hover:underline">Request reactivation</button>`;
             }
           }
-          return `<article class="rounded-xl border border-slate-200 p-4"><div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0"><h3 class="font-bold text-slate-900">${escapeHtml(property.title || "Untitled property")}</h3><p class="text-xs text-slate-500 mt-1">${escapeHtml(property.accommodation_type || "Accommodation")} · ${location || "Ogoja"}</p></div><span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${statusStyle}">${escapeHtml(statusLabel)}</span></div><p class="text-sm font-semibold text-slate-800 mt-3">₦${rent} <span class="text-xs font-normal text-slate-500">per year</span></p><div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 pt-3 border-t border-slate-100">${viewButton}${editButton}${availabilityAction}<span class="text-[11px] text-slate-400 ml-auto">Submitted ${property.created_at ? new Date(property.created_at).toLocaleDateString("en-NG") : ""}</span></div></article>`;
+          let removalAction = "";
+          if (property.status === "approved") {
+            if (latestRemoval && latestRemoval.status === "pending_review") {
+              removalAction = `<span class="text-xs font-semibold text-amber-700">Removal request pending</span>`;
+            } else {
+              removalAction = `<button type="button" onclick="requestPropertyRemoval('${safePropertyId}')" class="text-xs font-semibold text-rose-700 hover:underline">Request removal</button>`;
+              if (latestRemoval) removalAction += `<span class="text-[11px] text-slate-500">Last removal request: ${escapeHtml(latestRemoval.status.replace("_", " "))}</span>`;
+            }
+          }
+          return `<article class="rounded-xl border border-slate-200 p-4"><div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0"><h3 class="font-bold text-slate-900">${escapeHtml(property.title || "Untitled property")}</h3><p class="text-xs text-slate-500 mt-1">${escapeHtml(property.accommodation_type || "Accommodation")} · ${location || "Ogoja"}</p></div><span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${statusStyle}">${escapeHtml(statusLabel)}</span></div><p class="text-sm font-semibold text-slate-800 mt-3">₦${rent} <span class="text-xs font-normal text-slate-500">per year</span></p><div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 pt-3 border-t border-slate-100">${viewButton}${editButton}${availabilityAction}${removalAction}<span class="text-[11px] text-slate-400 ml-auto">Submitted ${property.created_at ? new Date(property.created_at).toLocaleDateString("en-NG") : ""}</span></div></article>`;
         }).join("");
       } catch (error) {
         list.innerHTML = `<div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">We could not load your listings. ${escapeHtml(error.message || "Please try again.")}</div>`;
@@ -1522,6 +1552,30 @@
         await loadAdvertiserProperties(userData.user.id);
       } catch (error) {
         showToast(`Could not submit reactivation request: ${error.message || error}`, "warning");
+      }
+    }
+
+    async function requestPropertyRemoval(propertyId) {
+      const reason = window.prompt("Why should this property be removed from OPC? Please provide a brief reason:", "");
+      if (reason === null) return;
+      if (!reason.trim()) {
+        showToast("Please provide a reason for the removal request.", "warning");
+        return;
+      }
+      if (!window.confirm("Submit this property removal request for administrator review? The listing will remain public until approved.")) return;
+      try {
+        const { data: userData, error: authError } = await opcSupabase.auth.getUser();
+        if (authError || !userData.user) throw new Error("Please sign in again.");
+        const { error } = await opcSupabase.from("opc_property_removal_requests").insert({
+          property_id: propertyId,
+          advertiser_user_id: userData.user.id,
+          reason: reason.trim()
+        });
+        if (error) throw error;
+        showToast("Property removal request sent to the administrator.", "success");
+        await loadAdvertiserProperties(userData.user.id);
+      } catch (error) {
+        showToast(`Could not submit removal request: ${error.message || error}`, "warning");
       }
     }
 
@@ -2539,7 +2593,7 @@
     }
 
     async function refreshAdminDashboard() {
-      await Promise.all([loadAdminApplications(), loadAdminProperties(), loadAdminEditRequests(), loadAdminReactivationRequests()]);
+      await Promise.all([loadAdminApplications(), loadAdminProperties(), loadAdminEditRequests(), loadAdminReactivationRequests(), loadAdminRemovalRequests(), loadAdminArchiveHistory()]);
     }
 
     async function loadAdminApplications() {
@@ -2660,6 +2714,108 @@
       await Promise.all([loadAdminReactivationRequests(), loadAdminProperties()]);
     }
 
+    async function loadAdminRemovalRequests() {
+      const holder = document.getElementById("opc-admin-removal-requests");
+      const count = document.getElementById("opc-admin-removal-count");
+      if (!holder || !count) return;
+      holder.innerHTML = '<div class="bg-white border rounded-xl p-4 text-sm text-slate-500">Loading removal requests...</div>';
+      const { data: requests, error } = await opcSupabase
+        .from("opc_property_removal_requests").select("*").order("created_at", { ascending: false });
+      if (error) {
+        count.textContent = "Unavailable";
+        holder.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm text-rose-800">Could not load removal requests: ${escapeAdminText(error.message)}</div>`;
+        return;
+      }
+      const rows = requests || [];
+      const pending = rows.filter(r => r.status === "pending_review").length;
+      count.textContent = `${pending} awaiting review · ${rows.length} total`;
+      if (!rows.length) {
+        holder.innerHTML = '<div class="bg-white border rounded-xl p-4 text-sm text-slate-500">No advertiser removal requests yet.</div>';
+        return;
+      }
+      const ids = [...new Set(rows.map(r => r.property_id))];
+      const { data: properties, error: propertyError } = await opcSupabase.from("properties").select("id,title,community,town,annual_rent,advertiser_user_id,status,availability").in("id", ids);
+      if (propertyError) {
+        holder.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm text-rose-800">Could not load related properties: ${escapeAdminText(propertyError.message)}</div>`;
+        return;
+      }
+      const byId = Object.fromEntries((properties || []).map(p => [p.id, p]));
+      holder.innerHTML = rows.map(r => {
+        const p = byId[r.property_id] || {};
+        const statusClass = r.status === "approved" ? "bg-emerald-100 text-emerald-800" : r.status === "rejected" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800";
+        return `<article class="bg-white border border-rose-200 rounded-xl p-4">
+          <div class="flex flex-wrap items-start justify-between gap-2"><div><h3 class="font-bold text-slate-900">${escapeAdminText(p.title || "Property listing")}</h3><p class="text-[11px] text-slate-500 mt-1">Property ID: ${escapeAdminText(r.property_id)}</p><p class="text-xs text-slate-600">${escapeAdminText([p.community,p.town].filter(Boolean).join(", "))} · ${p.annual_rent ? "₦"+Number(p.annual_rent).toLocaleString("en-NG")+" yearly" : "Rent unavailable"}</p></div><span class="text-[11px] font-bold uppercase rounded-full px-2.5 py-1 ${statusClass}">${escapeAdminText(r.status.replace("_"," "))}</span></div>
+          <p class="text-xs text-slate-700 mt-3"><strong>Advertiser ID:</strong> ${escapeAdminText(r.advertiser_user_id)}</p><p class="text-xs text-slate-700 mt-2"><strong>Reason:</strong> ${escapeAdminText(r.reason)}</p><p class="text-[11px] text-slate-400 mt-2">Submitted ${r.created_at ? new Date(r.created_at).toLocaleString("en-NG") : "date unavailable"}</p>
+          ${r.status === "pending_review" ? `<div class="flex flex-wrap gap-2 mt-4"><button type="button" onclick="reviewPropertyRemovalRequest('${escapeAdminText(r.id)}','approved')" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Approve and archive</button><button type="button" onclick="reviewPropertyRemovalRequest('${escapeAdminText(r.id)}','rejected')" class="bg-rose-600 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Reject request</button></div>` : `<p class="text-[11px] text-slate-500 mt-3">Reviewed ${r.reviewed_at ? new Date(r.reviewed_at).toLocaleString("en-NG") : ""}. ${escapeAdminText(r.admin_notes || "")}</p>`}
+        </article>`;
+      }).join("");
+    }
+
+    async function reviewPropertyRemovalRequest(requestId, decision) {
+      const approving = decision === "approved";
+      const note = window.prompt(approving ? "Optional administrator note:" : "Please provide a reason for rejecting this removal request:", "");
+      if (note === null) return;
+      if (!approving && !note.trim()) {
+        showToast("Please provide a rejection reason.", "warning");
+        return;
+      }
+      if (!window.confirm(approving ? "Approve this request and archive the property?" : "Reject this property removal request?")) return;
+      const { error } = await opcSupabase.rpc("review_property_removal_request", {
+        p_request_id: requestId,
+        p_decision: decision,
+        p_admin_notes: note.trim() || null
+      });
+      if (error) {
+        showToast(`Could not review removal request: ${error.message}`, "warning");
+        return;
+      }
+      showToast(approving ? "Removal request approved and property archived." : "Removal request rejected.", "success");
+      await Promise.all([loadAdminRemovalRequests(), loadAdminProperties(), loadAdminArchiveHistory()]);
+    }
+
+    async function adminArchiveProperty(propertyId) {
+      const reason = window.prompt("Why are you archiving this property? This reason will be recorded in the archive history:", "");
+      if (reason === null) return;
+      if (!reason.trim()) {
+        showToast("An archive reason is required.", "warning");
+        return;
+      }
+      if (!window.confirm("Archive this property now? It will immediately disappear from public listings.")) return;
+      const { error } = await opcSupabase.rpc("admin_archive_property", {
+        p_property_id: propertyId,
+        p_reason: reason.trim()
+      });
+      if (error) {
+        showToast(`Could not archive property: ${error.message}`, "warning");
+        return;
+      }
+      showToast("Property archived successfully.", "success");
+      await Promise.all([loadAdminProperties(), loadAdminArchiveHistory()]);
+    }
+
+    async function loadAdminArchiveHistory() {
+      const holder = document.getElementById("opc-admin-archive-list");
+      const count = document.getElementById("opc-admin-archive-count");
+      if (!holder || !count) return;
+      holder.innerHTML = '<div class="bg-white border rounded-xl p-4 text-sm text-slate-500">Loading archive history...</div>';
+      const { data, error } = await opcSupabase.from("properties").select("id,title,community,town,annual_rent,archived_at,archived_by,archive_reason,advertiser_user_id").eq("status", "archived").order("archived_at", { ascending: false });
+      if (error) {
+        count.textContent = "Unavailable";
+        holder.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm text-rose-800">Could not load archive history: ${escapeAdminText(error.message)}</div>`;
+        return;
+      }
+      const rows = data || [];
+      count.textContent = `${rows.length} archived`;
+      if (!rows.length) {
+        holder.innerHTML = '<div class="bg-white border rounded-xl p-4 text-sm text-slate-500">No properties have been archived.</div>';
+        return;
+      }
+      holder.innerHTML = rows.map(p => `<article class="bg-white border border-slate-200 rounded-xl p-4">
+        <div class="flex flex-wrap justify-between gap-2"><div><h3 class="font-bold text-slate-900">${escapeAdminText(p.title || "Untitled property")}</h3><p class="text-xs text-slate-600 mt-1">${escapeAdminText([p.community,p.town].filter(Boolean).join(", "))} · ₦${Number(p.annual_rent || 0).toLocaleString("en-NG")} yearly</p><p class="text-[11px] text-slate-500 mt-1">Property ID: ${escapeAdminText(p.id)}</p></div><span class="text-[11px] font-bold bg-slate-100 text-slate-700 rounded-full px-2.5 py-1">Archived</span></div>
+        <p class="text-xs text-slate-700 mt-3"><strong>Reason:</strong> ${escapeAdminText(p.archive_reason || "Not recorded")}</p><p class="text-[11px] text-slate-500 mt-1"><strong>Archived:</strong> ${p.archived_at ? new Date(p.archived_at).toLocaleString("en-NG") : "Date unavailable"}</p><p class="text-[11px] text-slate-500"><strong>Administrator ID:</strong> ${escapeAdminText(p.archived_by || "Not recorded")}</p>
+      </article>`).join("");
+    }
+
     async function loadAdminProperties() {
       const list = document.getElementById("opc-admin-properties-list");
       const count = document.getElementById("opc-admin-property-count");
@@ -2717,10 +2873,10 @@
             <p class="sm:col-span-2"><strong>Description:</strong> ${escapeAdminText(item.description)}</p>
             <p class="sm:col-span-2 text-slate-400"><strong>Submitted:</strong> ${item.created_at ? new Date(item.created_at).toLocaleString() : "Date unavailable"}</p>
           </div>
-          ${item.status === "pending_review" ? `<div class="flex flex-wrap gap-2 mt-4">
-            <button type="button" onclick="reviewPropertyListing('${escapeAdminText(item.id)}', 'approved')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Approve and publish</button>
-            <button type="button" onclick="reviewPropertyListing('${escapeAdminText(item.id)}', 'rejected')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Reject listing</button>
-          </div>` : ""}
+          <div class="flex flex-wrap gap-2 mt-4">
+            ${item.status === "pending_review" ? `<button type="button" onclick="reviewPropertyListing('${escapeAdminText(item.id)}', 'approved')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Approve and publish</button><button type="button" onclick="reviewPropertyListing('${escapeAdminText(item.id)}', 'rejected')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Reject listing</button>` : ""}
+            <button type="button" onclick="adminArchiveProperty('${escapeAdminText(item.id)}')" class="border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-bold px-4 py-2.5 rounded-lg">Archive property</button>
+          </div>
         </article>`;
       }).join("");
 
