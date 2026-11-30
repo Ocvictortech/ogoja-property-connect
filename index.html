@@ -441,6 +441,22 @@
           </form>
 
           <div id="advertiser-application-status" class="hidden rounded-xl border p-4" aria-live="polite"></div>
+
+          <!-- Advertiser property dashboard -->
+          <section id="advertiser-property-dashboard" class="hidden border-t border-slate-100 pt-5 mt-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">My property listings</h2>
+                <p class="text-xs text-slate-500 mt-1">Track the properties you have submitted and their review status.</p>
+              </div>
+              <button type="button" onclick="loadAdvertiserProperties()" class="text-xs font-semibold text-opc-blue border border-blue-200 rounded-lg px-3 py-2 hover:bg-blue-50">Refresh listings</button>
+            </div>
+            <div id="advertiser-property-counts" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4"></div>
+            <div id="advertiser-property-list" class="space-y-3" aria-live="polite">
+              <p class="text-sm text-slate-500">Loading your listings...</p>
+            </div>
+          </section>
+
           <div id="advertiser-account-actions" class="hidden flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
             <span id="advertiser-signed-in-email" class="text-xs text-slate-500"></span>
             <button type="button" onclick="handleAdvertiserSignOut()" class="text-sm font-semibold text-rose-700 hover:underline">Sign out</button>
@@ -1345,14 +1361,67 @@
           document.getElementById("ad-community").value = profile.community || "";
         }
         propertyForm.classList.remove("hidden");
+        document.getElementById("advertiser-property-dashboard").classList.remove("hidden");
+        await loadAdvertiserProperties(user.id);
       } else if (application.status === "rejected" || application.status === "suspended") {
+        document.getElementById("advertiser-property-dashboard").classList.add("hidden");
         propertyForm.classList.add("hidden");
         statusBox.className = "rounded-xl border border-rose-200 bg-rose-50 p-4";
         statusBox.innerHTML = `<h3 class="font-bold text-rose-900">Application ${escapeHtml(application.status)}</h3><p class="text-sm text-rose-800 mt-1">Please contact the Ogoja Property Connect team for clarification or next steps.</p>`;
       } else {
+        document.getElementById("advertiser-property-dashboard").classList.add("hidden");
         propertyForm.classList.add("hidden");
         statusBox.className = "rounded-xl border border-amber-200 bg-amber-50 p-4";
         statusBox.innerHTML = `<h3 class="font-bold text-amber-900">Application pending review</h3><p class="text-sm text-amber-800 mt-1">Thank you, ${escapeHtml(application.full_name)}. Your application is awaiting administrator review. You will be able to submit property listings after approval.</p>`;
+      }
+    }
+
+    async function loadAdvertiserProperties(userId) {
+      const list = document.getElementById("advertiser-property-list");
+      const countsBox = document.getElementById("advertiser-property-counts");
+      if (!list || !countsBox) return;
+      list.innerHTML = '<p class="text-sm text-slate-500">Loading your listings...</p>';
+      try {
+        if (!userId) {
+          const { data: userData, error: userError } = await opcSupabase.auth.getUser();
+          if (userError || !userData.user) throw new Error("Please sign in again to view your listings.");
+          userId = userData.user.id;
+        }
+        const { data: properties, error } = await opcSupabase
+          .from("properties")
+          .select("id, title, accommodation_type, town, community, annual_rent, status, availability, created_at")
+          .eq("advertiser_user_id", userId)
+          .order("created_at", { ascending: false });
+        if (error) throw error;
+        const rows = properties || [];
+        const counts = { total: rows.length, pending: 0, published: 0, unavailable: 0, rejected: 0 };
+        rows.forEach(property => {
+          if (property.status === "pending_review") counts.pending++;
+          if (property.status === "approved" && property.availability === "available") counts.published++;
+          if (property.status === "approved" && property.availability === "unavailable") counts.unavailable++;
+          if (property.status === "rejected") counts.rejected++;
+        });
+        const tiles = [
+          ["Total listings", counts.total, "bg-slate-50 border-slate-200"],
+          ["Pending review", counts.pending, "bg-amber-50 border-amber-200"],
+          ["Published", counts.published, "bg-emerald-50 border-emerald-200"],
+          ["Unavailable", counts.unavailable, "bg-orange-50 border-orange-200"]
+        ];
+        countsBox.innerHTML = tiles.map(([label, value, style]) => `<div class="rounded-xl border ${style} p-3"><div class="text-xl font-bold text-slate-900">${value}</div><div class="text-[11px] text-slate-600">${label}</div></div>`).join("");
+        if (!rows.length) {
+          list.innerHTML = '<div class="rounded-xl border border-dashed border-slate-300 p-5 text-center"><p class="text-sm font-semibold text-slate-700">No property listings yet</p><p class="text-xs text-slate-500 mt-1">Your submitted properties will appear here.</p></div>';
+          return;
+        }
+        list.innerHTML = rows.map(property => {
+          const statusLabel = property.status === "pending_review" ? "Pending review" : property.status === "approved" ? (property.availability === "available" ? "Published" : "Unavailable") : property.status === "rejected" ? "Rejected" : property.status;
+          const statusStyle = property.status === "pending_review" ? "bg-amber-100 text-amber-800" : property.status === "approved" && property.availability === "available" ? "bg-emerald-100 text-emerald-800" : property.status === "rejected" ? "bg-rose-100 text-rose-800" : "bg-slate-100 text-slate-700";
+          const location = [property.community, property.town].filter(Boolean).map(escapeHtml).join(", ");
+          const rent = Number(property.annual_rent || 0).toLocaleString("en-NG");
+          const viewButton = property.status === "approved" && property.availability === "available" ? `<button type="button" onclick="navigateTo('details', '${String(property.id).replace(/[^a-zA-Z0-9-]/g, "")}')" class="text-xs font-semibold text-opc-blue hover:underline">View public listing</button>` : "";
+          return `<article class="rounded-xl border border-slate-200 p-4"><div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0"><h3 class="font-bold text-slate-900">${escapeHtml(property.title || "Untitled property")}</h3><p class="text-xs text-slate-500 mt-1">${escapeHtml(property.accommodation_type || "Accommodation")} · ${location || "Ogoja"}</p></div><span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${statusStyle}">${escapeHtml(statusLabel)}</span></div><p class="text-sm font-semibold text-slate-800 mt-3">₦${rent} <span class="text-xs font-normal text-slate-500">per year</span></p><div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-100">${viewButton}<span class="text-[11px] text-slate-400">Submitted ${property.created_at ? new Date(property.created_at).toLocaleDateString("en-NG") : ""}</span></div></article>`;
+        }).join("");
+      } catch (error) {
+        list.innerHTML = `<div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">We could not load your listings. ${escapeHtml(error.message || "Please try again.")}</div>`;
       }
     }
 
@@ -1403,6 +1472,7 @@
       document.getElementById("advertiser-auth-forms").classList.remove("hidden");
       document.getElementById("advertiser-application-form").classList.add("hidden");
       document.getElementById("advertiser-application-status").classList.add("hidden");
+      document.getElementById("advertiser-property-dashboard").classList.add("hidden");
       document.getElementById("advertiser-account-actions").classList.add("hidden");
       showAdvertiserAuthMessage("You have signed out.", "success");
     }
@@ -2206,6 +2276,7 @@
         document.getElementById("ad-ref-id").textContent = referenceId;
         document.getElementById("advertise-form").classList.add("hidden");
         document.getElementById("ad-success-box").classList.remove("hidden");
+        await loadAdvertiserProperties(user.id);
         showToast("Your property has been submitted for administrator review.", "success");
         pendingAdPhotos.forEach(photo => { if (photo.url) URL.revokeObjectURL(photo.url); });
         pendingAdPhotos = [];
