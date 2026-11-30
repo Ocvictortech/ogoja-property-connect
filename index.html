@@ -750,6 +750,39 @@
       </div>
     </div>
 
+    <!-- Advertiser property edit request modal -->
+    <div id="property-edit-modal" class="hidden fixed inset-0 z-[80] bg-slate-950/60 overflow-y-auto p-3 sm:p-6">
+      <div class="max-w-3xl mx-auto my-4 bg-white rounded-2xl shadow-xl p-4 sm:p-6">
+        <div class="flex items-start justify-between gap-3 mb-4"><div><p class="text-xs font-bold uppercase tracking-wide text-opc-purple">Existing listing update</p><h2 class="text-xl font-bold text-slate-900">Request property edit</h2><p id="property-edit-reference" class="text-xs text-slate-500 mt-1"></p></div><button type="button" onclick="closePropertyEditModal()" class="text-2xl text-slate-500" aria-label="Close">&times;</button></div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 mb-4">Your published listing will remain unchanged until an administrator approves these changes. Photographs cannot be changed in this first version.</div>
+        <form id="property-edit-form" onsubmit="submitPropertyEditRequest(event)" class="space-y-4">
+          <input type="hidden" id="edit-property-id">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <label class="text-xs font-semibold">Property title *<input id="edit-title" required class="mt-1 w-full border rounded-lg p-3 text-sm"></label>
+            <label class="text-xs font-semibold">Accommodation type *<select id="edit-category" required class="mt-1 w-full border rounded-lg p-3 text-sm"><option>Self-contained</option><option>Single room</option><option>One-bedroom flat</option><option>Two-bedroom flat</option><option>Three-bedroom flat</option><option>Other residential accommodation</option></select></label>
+            <label class="text-xs font-semibold">Town *<input id="edit-town" required class="mt-1 w-full border rounded-lg p-3 text-sm"></label>
+            <label class="text-xs font-semibold">Community *<input id="edit-community" required class="mt-1 w-full border rounded-lg p-3 text-sm"></label>
+            <label class="text-xs font-semibold sm:col-span-2">Street address / landmark *<input id="edit-address" required class="mt-1 w-full border rounded-lg p-3 text-sm"></label>
+            <label class="text-xs font-semibold">Annual rent (₦) *<input id="edit-rent" type="number" min="1" required class="mt-1 w-full border rounded-lg p-3 text-sm"></label>
+            <label class="text-xs font-semibold">Provider name *<input id="edit-provider-name" required class="mt-1 w-full border rounded-lg p-3 text-sm"></label>
+            <label class="text-xs font-semibold">Provider type *<select id="edit-provider-type" class="mt-1 w-full border rounded-lg p-3 text-sm"><option>Landlord</option><option>Agent</option></select></label>
+            <label class="text-xs font-semibold">Phone number *<input id="edit-phone" required class="mt-1 w-full border rounded-lg p-3 text-sm"></label>
+            <label class="text-xs font-semibold">WhatsApp number *<input id="edit-whatsapp" required class="mt-1 w-full border rounded-lg p-3 text-sm"></label>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3 border-t pt-4">
+            <label class="flex items-center gap-2 text-xs"><input id="edit-agreement-applies" type="checkbox"> Agreement fee applies</label><label class="text-xs">Agreement fee (₦)<input id="edit-agreement-amount" type="number" min="1" class="mt-1 w-full border rounded-lg p-2.5"></label>
+            <label class="flex items-center gap-2 text-xs"><input id="edit-agency-applies" type="checkbox"> Agency fee applies</label><label class="text-xs">Agency fee (₦)<input id="edit-agency-amount" type="number" min="1" class="mt-1 w-full border rounded-lg p-2.5"></label>
+            <label class="flex items-center gap-2 text-xs"><input id="edit-caution-applies" type="checkbox"> Caution fee applies</label><label class="text-xs">Caution fee (₦)<input id="edit-caution-amount" type="number" min="1" class="mt-1 w-full border rounded-lg p-2.5"></label>
+            <label class="flex items-center gap-2 text-xs"><input id="edit-other-applies" type="checkbox"> Other charge applies</label><div class="grid grid-cols-2 gap-2"><input id="edit-other-description" placeholder="Charge description" class="w-full border rounded-lg p-2.5 text-xs"><input id="edit-other-amount" type="number" min="1" placeholder="Amount ₦" class="w-full border rounded-lg p-2.5 text-xs"></div>
+          </div>
+          <label class="block text-xs font-semibold">Property description *<textarea id="edit-description" required rows="4" class="mt-1 w-full border rounded-lg p-3 text-sm"></textarea></label>
+          <label class="block text-xs font-semibold">Reason for this update *<textarea id="edit-reason" required rows="2" class="mt-1 w-full border rounded-lg p-3 text-sm" placeholder="Explain what you are changing and why"></textarea></label>
+          <div id="property-edit-error" class="hidden text-xs text-rose-700 bg-rose-50 rounded-lg p-3"></div>
+          <div class="flex flex-wrap gap-2"><button id="property-edit-submit" type="submit" class="bg-opc-purple text-white font-bold text-sm rounded-xl px-5 py-3">Submit update for review</button><button type="button" onclick="closePropertyEditModal()" class="border rounded-xl px-5 py-3 text-sm">Cancel</button></div>
+        </form>
+      </div>
+    </div>
+
     <!-- PRIVATE OPC ADMINISTRATOR DASHBOARD -->
     <div id="view-admin" class="hidden fade-in max-w-5xl mx-auto px-4 sm:px-6 py-8">
       <section id="admin-login-panel" class="max-w-md mx-auto bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8">
@@ -767,6 +800,10 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-7"><div><p class="text-xs font-bold uppercase tracking-wider text-opc-purple mb-1">Private administration</p><h1 class="text-2xl font-bold text-slate-900">OPC Admin Dashboard</h1><p id="opc-admin-session-email" class="text-xs text-slate-500 mt-1"></p></div><div class="flex gap-2"><button type="button" onclick="refreshAdminDashboard()" class="border border-slate-300 rounded-xl px-4 py-2 text-xs font-bold">Refresh</button><button type="button" onclick="handleOpcAdminSignOut()" class="bg-slate-900 text-white rounded-xl px-4 py-2 text-xs font-bold">Sign out</button></div></div>
         <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 mb-6 text-xs text-blue-900">Access is checked against the <strong>opc_admins</strong> table in Supabase. Advertiser decisions are saved to the database.</div>
         <div class="mb-8"><div class="flex items-center justify-between gap-3 mb-3"><h2 class="text-base font-bold text-slate-900">Advertiser applications</h2><span id="opc-admin-application-count" class="text-xs font-semibold text-slate-500">Loading...</span></div><div id="opc-admin-applications-list" class="space-y-3"><div class="bg-white border border-slate-200 rounded-xl p-5 text-sm text-slate-500">Loading applications...</div></div></div>
+        <div class="mt-8 mb-8">
+          <div class="flex items-center justify-between gap-3 mb-3"><h2 class="text-base font-bold text-slate-900">Property update requests</h2><span id="opc-admin-edit-count" class="text-xs font-semibold text-slate-500">Loading...</span></div>
+          <div id="opc-admin-edit-requests" class="space-y-3"><div class="bg-white border rounded-xl p-5 text-sm text-slate-500">Loading update requests...</div></div>
+        </div>
         <div class="mt-8">
           <div class="flex items-center justify-between gap-3 mb-3">
             <h2 class="text-base font-bold text-slate-900">Property listing review</h2>
@@ -1389,7 +1426,7 @@
         }
         const { data: properties, error } = await opcSupabase
           .from("properties")
-          .select("id, title, accommodation_type, town, community, annual_rent, status, availability, created_at")
+          .select("*")
           .eq("advertiser_user_id", userId)
           .order("created_at", { ascending: false });
         if (error) throw error;
@@ -1418,11 +1455,73 @@
           const location = [property.community, property.town].filter(Boolean).map(escapeHtml).join(", ");
           const rent = Number(property.annual_rent || 0).toLocaleString("en-NG");
           const viewButton = property.status === "approved" && property.availability === "available" ? `<button type="button" onclick="navigateTo('details', '${String(property.id).replace(/[^a-zA-Z0-9-]/g, "")}')" class="text-xs font-semibold text-opc-blue hover:underline">View public listing</button>` : "";
-          return `<article class="rounded-xl border border-slate-200 p-4"><div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0"><h3 class="font-bold text-slate-900">${escapeHtml(property.title || "Untitled property")}</h3><p class="text-xs text-slate-500 mt-1">${escapeHtml(property.accommodation_type || "Accommodation")} · ${location || "Ogoja"}</p></div><span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${statusStyle}">${escapeHtml(statusLabel)}</span></div><p class="text-sm font-semibold text-slate-800 mt-3">₦${rent} <span class="text-xs font-normal text-slate-500">per year</span></p><div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-100">${viewButton}<span class="text-[11px] text-slate-400">Submitted ${property.created_at ? new Date(property.created_at).toLocaleDateString("en-NG") : ""}</span></div></article>`;
+          const editButton = property.status === "approved" ? `<button type="button" onclick="openPropertyEditModal('${String(property.id).replace(/[^a-zA-Z0-9-]/g, "")}')" class="text-xs font-semibold text-opc-purple hover:underline">Request edit</button>` : "";
+          return `<article class="rounded-xl border border-slate-200 p-4"><div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0"><h3 class="font-bold text-slate-900">${escapeHtml(property.title || "Untitled property")}</h3><p class="text-xs text-slate-500 mt-1">${escapeHtml(property.accommodation_type || "Accommodation")} · ${location || "Ogoja"}</p></div><span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${statusStyle}">${escapeHtml(statusLabel)}</span></div><p class="text-sm font-semibold text-slate-800 mt-3">₦${rent} <span class="text-xs font-normal text-slate-500">per year</span></p><div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-100">${viewButton}${editButton}<span class="text-[11px] text-slate-400">Submitted ${property.created_at ? new Date(property.created_at).toLocaleDateString("en-NG") : ""}</span></div></article>`;
         }).join("");
       } catch (error) {
         list.innerHTML = `<div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">We could not load your listings. ${escapeHtml(error.message || "Please try again.")}</div>`;
       }
+    }
+
+    async function openPropertyEditModal(propertyId) {
+      const modal = document.getElementById("property-edit-modal");
+      const errorBox = document.getElementById("property-edit-error");
+      errorBox.classList.add("hidden");
+      try {
+        const { data: userData, error: authError } = await opcSupabase.auth.getUser();
+        if (authError || !userData.user) throw new Error("Please sign in again.");
+        const { data: property, error } = await opcSupabase.from("properties").select("*").eq("id", propertyId).eq("advertiser_user_id", userData.user.id).single();
+        if (error) throw error;
+        if (property.status !== "approved") throw new Error("Only published listings can receive edit requests at this stage.");
+        document.getElementById("edit-property-id").value = property.id;
+        document.getElementById("property-edit-reference").textContent = `Original listing ID: ${property.id}`;
+        const fields = {"edit-title":property.title,"edit-category":property.accommodation_type,"edit-town":property.town,"edit-community":property.community,"edit-address":property.street_address || property.landmark,"edit-rent":property.annual_rent,"edit-provider-name":property.provider_name,"edit-provider-type":property.provider_type,"edit-phone":property.phone_number,"edit-whatsapp":property.whatsapp_number,"edit-agreement-amount":property.agreement_fee_amount,"edit-agency-amount":property.agency_fee_amount,"edit-caution-amount":property.caution_fee_amount,"edit-other-description":property.other_fee_description,"edit-other-amount":property.other_fee_amount,"edit-description":property.description};
+        Object.entries(fields).forEach(([id,value]) => { document.getElementById(id).value = value == null ? "" : value; });
+        ["agreement","agency","caution","other"].forEach(key => { document.getElementById(`edit-${key}-applies`).checked = !!property[`${key}_fee_applies`]; });
+        modal.classList.remove("hidden");
+        document.body.classList.add("overflow-hidden");
+      } catch (error) { showToast(error.message || "Could not load this property.", "warning"); }
+    }
+
+    function closePropertyEditModal() {
+      document.getElementById("property-edit-modal").classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
+    }
+
+    async function submitPropertyEditRequest(event) {
+      event.preventDefault();
+      const button = document.getElementById("property-edit-submit");
+      const errorBox = document.getElementById("property-edit-error");
+      errorBox.classList.add("hidden"); button.disabled = true; button.textContent = "Submitting...";
+      try {
+        const { data: userData, error: authError } = await opcSupabase.auth.getUser();
+        if (authError || !userData.user) throw new Error("Please sign in again.");
+        const fee = key => { const applies = document.getElementById(`edit-${key}-applies`).checked; const amount = Number(document.getElementById(`edit-${key}-amount`).value || 0); if (applies && amount <= 0) throw new Error(`Enter a valid ${key} fee or uncheck the box.`); return { applies, amount: applies ? amount : null }; };
+        const agreement = fee("agreement"), agency = fee("agency"), caution = fee("caution"), other = fee("other");
+        const phone = document.getElementById("edit-phone").value.trim(), whatsapp = document.getElementById("edit-whatsapp").value.trim();
+        if (phone.replace(/\D/g, "").length < 10 || whatsapp.replace(/\D/g, "").length < 10) throw new Error("Enter valid phone and WhatsApp numbers.");
+        const proposed = {
+          title:document.getElementById("edit-title").value.trim(), accommodation_type:document.getElementById("edit-category").value,
+          state:"Cross River State", town:document.getElementById("edit-town").value.trim(), community:document.getElementById("edit-community").value.trim(),
+          street_address:document.getElementById("edit-address").value.trim(), landmark:document.getElementById("edit-address").value.trim(), annual_rent:Number(document.getElementById("edit-rent").value),
+          agreement_fee_applies:agreement.applies, agreement_fee_amount:agreement.amount, agency_fee_applies:agency.applies, agency_fee_amount:agency.amount,
+          caution_fee_applies:caution.applies, caution_fee_amount:caution.amount, other_fee_applies:other.applies,
+          other_fee_description:other.applies ? document.getElementById("edit-other-description").value.trim() : null,
+          other_fee_amount:other.amount, description:document.getElementById("edit-description").value.trim(),
+          provider_type:document.getElementById("edit-provider-type").value, provider_name:document.getElementById("edit-provider-name").value.trim(),
+          phone_number:phone, whatsapp_number:whatsapp.replace(/\D/g, "")
+        };
+        if (!proposed.title || !proposed.town || !proposed.community || !proposed.street_address || !proposed.description || !proposed.annual_rent || proposed.annual_rent <= 0) throw new Error("Complete all required property details and enter a valid annual rent.");
+        if (other.applies && !proposed.other_fee_description) throw new Error("Describe the other charge.");
+        const payload = { property_id:document.getElementById("edit-property-id").value, advertiser_user_id:userData.user.id, proposed_data:proposed, change_reason:document.getElementById("edit-reason").value.trim(), status:"pending_review" };
+        if (!payload.change_reason) throw new Error("Please explain the reason for this update.");
+        const { error } = await opcSupabase.from("opc_property_edit_requests").insert(payload);
+        if (error) throw error;
+        closePropertyEditModal(); document.getElementById("property-edit-form").reset();
+        showToast("Your property update request has been sent to the administrator.", "success");
+        await loadAdvertiserProperties(userData.user.id);
+      } catch (error) { errorBox.textContent = error.message || "Could not submit update request."; errorBox.classList.remove("hidden"); }
+      finally { button.disabled = false; button.textContent = "Submit update for review"; }
     }
 
     async function handleAdvertiserApplication(event) {
@@ -2378,7 +2477,7 @@
     }
 
     async function refreshAdminDashboard() {
-      await Promise.all([loadAdminApplications(), loadAdminProperties()]);
+      await Promise.all([loadAdminApplications(), loadAdminProperties(), loadAdminEditRequests()]);
     }
 
     async function loadAdminApplications() {
@@ -2394,6 +2493,41 @@
         const statusClass = app.status === "approved" ? "bg-emerald-100 text-emerald-800" : app.status === "rejected" ? "bg-rose-100 text-rose-800" : app.status === "suspended" ? "bg-slate-200 text-slate-700" : "bg-amber-100 text-amber-800";
         return `<article class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div class="font-bold text-slate-900">${escapeAdminText(app.full_name)}</div><span class="text-[11px] font-bold uppercase rounded-full px-2.5 py-1 ${statusClass}">${escapeAdminText(app.status)}</span></div><div class="grid sm:grid-cols-2 gap-x-5 gap-y-2 text-xs text-slate-600"><p><strong>Account type:</strong> ${escapeAdminText(app.account_type)}</p><p><strong>Community:</strong> ${escapeAdminText(app.community)}</p><p><strong>Phone:</strong> ${escapeAdminText(app.phone_number)}</p><p><strong>WhatsApp:</strong> ${escapeAdminText(app.whatsapp_number || "Not provided")}</p><p class="sm:col-span-2"><strong>Verification details:</strong> ${escapeAdminText(app.verification_details || "Not provided")}</p><p class="sm:col-span-2 text-slate-400"><strong>Submitted:</strong> ${app.created_at ? new Date(app.created_at).toLocaleString() : "Date unavailable"}</p></div>${pending ? `<div class="flex flex-wrap gap-2 mt-4"><button type="button" onclick="reviewAdvertiserApplication('${app.user_id}', 'approved')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Approve advertiser</button><button type="button" onclick="reviewAdvertiserApplication('${app.user_id}', 'rejected')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Reject application</button></div>` : ""}</article>`;
       }).join("");
+    }
+
+    async function loadAdminEditRequests() {
+      const holder = document.getElementById("opc-admin-edit-requests");
+      const count = document.getElementById("opc-admin-edit-count");
+      if (!holder || !count) return;
+      holder.innerHTML = '<div class="bg-white border rounded-xl p-4 text-sm text-slate-500">Loading update requests...</div>';
+      const { data, error } = await opcSupabase.from("opc_property_edit_requests").select("*").order("created_at", {ascending:false});
+      if (error) { holder.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm text-rose-800">Could not load update requests: ${escapeAdminText(error.message)}</div>`; count.textContent = "Unavailable"; return; }
+      const requests = data || []; const pending = requests.filter(r => r.status === "pending_review").length;
+      count.textContent = `${pending} awaiting review · ${requests.length} total`;
+      if (!requests.length) { holder.innerHTML = '<div class="bg-white border border-slate-200 rounded-xl p-4 text-sm text-slate-500">No property update requests yet.</div>'; return; }
+      const propertyIds = [...new Set(requests.map(r => r.property_id))];
+      const { data: originals, error: originalError } = await opcSupabase.from("properties").select("*").in("id", propertyIds);
+      if (originalError) { holder.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm text-rose-800">Could not load original listings for comparison: ${escapeAdminText(originalError.message)}</div>`; return; }
+      const originalById = Object.fromEntries((originals || []).map(p => [p.id, p]));
+      holder.innerHTML = requests.map(r => {
+        const d = r.proposed_data || {}; const original = originalById[r.property_id] || {}; const keys = [["Title","title"],["Accommodation type","accommodation_type"],["Town","town"],["Community","community"],["Street address","street_address"],["Annual rent","annual_rent"],["Provider name","provider_name"],["Phone","phone_number"],["WhatsApp","whatsapp_number"],["Description","description"]];
+        const formatValue = (key,value) => key === "annual_rent" ? `₦${Number(value||0).toLocaleString("en-NG")}` : (value || "Not provided");
+        const comparison = keys.map(([label,key]) => `<div class="grid grid-cols-2 gap-2 py-2 border-b border-slate-100"><div><p class="text-[10px] uppercase font-bold text-slate-400">Current ${label}</p><p class="text-xs text-slate-600 break-words">${escapeAdminText(formatValue(key,original[key]))}</p></div><div><p class="text-[10px] uppercase font-bold text-violet-700">Proposed ${label}</p><p class="text-xs text-slate-900 break-words">${escapeAdminText(formatValue(key,d[key]))}</p></div></div>`).join("");
+        const statusClass = r.status === "approved" ? "bg-emerald-100 text-emerald-800" : r.status === "rejected" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800";
+        return `<article class="bg-white border border-violet-200 rounded-xl p-4"><div class="flex flex-wrap justify-between gap-2 items-start"><div><span class="inline-block text-[10px] font-bold uppercase tracking-wide bg-violet-100 text-violet-800 rounded-full px-2 py-1 mb-2">Update request</span><h3 class="font-bold text-slate-900">${escapeAdminText(d.title || "Property update")}</h3><p class="text-[11px] text-slate-500 mt-1">Original property ID: ${escapeAdminText(r.property_id)}</p><p class="text-[11px] text-slate-500">Request ID: ${escapeAdminText(r.id)}</p></div><span class="text-[10px] font-bold rounded-full px-2 py-1 ${statusClass}">${escapeAdminText(r.status.replace("_"," "))}</span></div><p class="text-xs text-slate-700 mt-3"><strong>Advertiser ID:</strong> ${escapeAdminText(r.advertiser_user_id)}</p><p class="text-xs text-slate-700 mt-2"><strong>Reason:</strong> ${escapeAdminText(r.change_reason || "Not supplied")}</p><details class="mt-3"><summary class="cursor-pointer text-xs font-bold text-opc-blue">Compare current listing with proposed changes</summary><div class="grid grid-cols-2 gap-2 mt-2 mb-1"><p class="text-[10px] font-bold text-slate-500">CURRENT LISTING</p><p class="text-[10px] font-bold text-violet-700">PROPOSED UPDATE</p></div>${comparison}</details>${r.status === "pending_review" ? `<div class="flex flex-wrap gap-2 mt-4"><button type="button" onclick="reviewPropertyEditRequest('${escapeAdminText(r.id)}','approved')" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Approve and update original listing</button><button type="button" onclick="reviewPropertyEditRequest('${escapeAdminText(r.id)}','rejected')" class="bg-rose-600 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Reject update</button></div>` : `<p class="text-[11px] text-slate-500 mt-3">Reviewed ${r.reviewed_at ? new Date(r.reviewed_at).toLocaleString() : ""}. ${escapeAdminText(r.admin_notes || "")}</p>`}</article>`;
+      }).join("");
+    }
+
+    async function reviewPropertyEditRequest(requestId, decision) {
+      const approve = decision === "approved";
+      const note = window.prompt(approve ? "Optional admin note for this approved update:" : "Please enter a reason for rejecting this update:", "");
+      if (!approve && note === null) return;
+      if (approve && note === null) return;
+      if (!window.confirm(approve ? "Approve these changes and replace the existing listing details? The original property ID will remain the same." : "Reject this update request? The published listing will remain unchanged.")) return;
+      const { error } = await opcSupabase.rpc("review_property_edit_request", {p_request_id:requestId,p_decision:decision,p_admin_notes:note || null});
+      if (error) { showToast(`Could not review update: ${error.message}`, "warning"); return; }
+      showToast(approve ? "Update approved. The original listing has been updated." : "Update rejected. The original listing was not changed.", "success");
+      await Promise.all([loadAdminEditRequests(), loadAdminProperties()]);
     }
 
     async function loadAdminProperties() {
