@@ -804,6 +804,10 @@
           <div class="flex items-center justify-between gap-3 mb-3"><h2 class="text-base font-bold text-slate-900">Property update requests</h2><span id="opc-admin-edit-count" class="text-xs font-semibold text-slate-500">Loading...</span></div>
           <div id="opc-admin-edit-requests" class="space-y-3"><div class="bg-white border rounded-xl p-5 text-sm text-slate-500">Loading update requests...</div></div>
         </div>
+        <div class="mt-8 mb-8">
+          <div class="flex items-center justify-between gap-3 mb-3"><h2 class="text-base font-bold text-slate-900">Property reactivation requests</h2><span id="opc-admin-reactivation-count" class="text-xs font-semibold text-slate-500">Loading...</span></div>
+          <div id="opc-admin-reactivation-requests" class="space-y-3"><div class="bg-white border rounded-xl p-5 text-sm text-slate-500">Loading reactivation requests...</div></div>
+        </div>
         <div class="mt-8">
           <div class="flex items-center justify-between gap-3 mb-3">
             <h2 class="text-base font-bold text-slate-900">Property listing review</h2>
@@ -1431,6 +1435,16 @@
           .order("created_at", { ascending: false });
         if (error) throw error;
         const rows = properties || [];
+        const { data: reactivationRows, error: reactivationError } = await opcSupabase
+          .from("opc_property_reactivation_requests")
+          .select("id, property_id, status, reason, created_at, reviewed_at, admin_notes")
+          .eq("advertiser_user_id", userId)
+          .order("created_at", { ascending: false });
+        if (reactivationError) throw reactivationError;
+        const latestReactivationByProperty = {};
+        (reactivationRows || []).forEach(request => {
+          if (!latestReactivationByProperty[request.property_id]) latestReactivationByProperty[request.property_id] = request;
+        });
         const counts = { total: rows.length, pending: 0, published: 0, unavailable: 0, rejected: 0 };
         rows.forEach(property => {
           if (property.status === "pending_review") counts.pending++;
@@ -1455,11 +1469,59 @@
           const location = [property.community, property.town].filter(Boolean).map(escapeHtml).join(", ");
           const rent = Number(property.annual_rent || 0).toLocaleString("en-NG");
           const viewButton = property.status === "approved" && property.availability === "available" ? `<button type="button" onclick="navigateTo('details', '${String(property.id).replace(/[^a-zA-Z0-9-]/g, "")}')" class="text-xs font-semibold text-opc-blue hover:underline">View public listing</button>` : "";
-          const editButton = property.status === "approved" ? `<button type="button" onclick="openPropertyEditModal('${String(property.id).replace(/[^a-zA-Z0-9-]/g, "")}')" class="text-xs font-semibold text-opc-purple hover:underline">Request edit</button>` : "";
-          return `<article class="rounded-xl border border-slate-200 p-4"><div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0"><h3 class="font-bold text-slate-900">${escapeHtml(property.title || "Untitled property")}</h3><p class="text-xs text-slate-500 mt-1">${escapeHtml(property.accommodation_type || "Accommodation")} · ${location || "Ogoja"}</p></div><span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${statusStyle}">${escapeHtml(statusLabel)}</span></div><p class="text-sm font-semibold text-slate-800 mt-3">₦${rent} <span class="text-xs font-normal text-slate-500">per year</span></p><div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-100">${viewButton}${editButton}<span class="text-[11px] text-slate-400">Submitted ${property.created_at ? new Date(property.created_at).toLocaleDateString("en-NG") : ""}</span></div></article>`;
+          const safePropertyId = String(property.id).replace(/[^a-zA-Z0-9-]/g, "");
+          const editButton = property.status === "approved" ? `<button type="button" onclick="openPropertyEditModal('${safePropertyId}')" class="text-xs font-semibold text-opc-purple hover:underline">Request edit</button>` : "";
+          const latestRequest = latestReactivationByProperty[property.id];
+          let availabilityAction = "";
+          if (property.status === "approved" && property.availability === "available") {
+            availabilityAction = `<button type="button" onclick="markPropertyUnavailable('${safePropertyId}')" class="text-xs font-semibold text-rose-700 hover:underline">Mark unavailable</button>`;
+          } else if (property.status === "approved" && property.availability === "unavailable") {
+            if (latestRequest && latestRequest.status === "pending_review") {
+              availabilityAction = `<span class="text-xs font-semibold text-amber-700">Reactivation request pending</span>`;
+            } else {
+              const requestStatus = latestRequest ? `<span class="text-[11px] text-slate-500">Last request: ${escapeHtml(latestRequest.status.replace("_", " "))}</span>` : "";
+              availabilityAction = `${requestStatus}<button type="button" onclick="requestPropertyReactivation('${safePropertyId}')" class="text-xs font-semibold text-opc-blue hover:underline">Request reactivation</button>`;
+            }
+          }
+          return `<article class="rounded-xl border border-slate-200 p-4"><div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0"><h3 class="font-bold text-slate-900">${escapeHtml(property.title || "Untitled property")}</h3><p class="text-xs text-slate-500 mt-1">${escapeHtml(property.accommodation_type || "Accommodation")} · ${location || "Ogoja"}</p></div><span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${statusStyle}">${escapeHtml(statusLabel)}</span></div><p class="text-sm font-semibold text-slate-800 mt-3">₦${rent} <span class="text-xs font-normal text-slate-500">per year</span></p><div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 pt-3 border-t border-slate-100">${viewButton}${editButton}${availabilityAction}<span class="text-[11px] text-slate-400 ml-auto">Submitted ${property.created_at ? new Date(property.created_at).toLocaleDateString("en-NG") : ""}</span></div></article>`;
         }).join("");
       } catch (error) {
         list.innerHTML = `<div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">We could not load your listings. ${escapeHtml(error.message || "Please try again.")}</div>`;
+      }
+    }
+
+    async function markPropertyUnavailable(propertyId) {
+      if (!window.confirm("Mark this property as unavailable? It will immediately disappear from public search. You can later request administrator approval to reactivate it.")) return;
+      try {
+        const { error } = await opcSupabase.rpc("mark_property_unavailable", { p_property_id: propertyId });
+        if (error) throw error;
+        showToast("Property marked unavailable and removed from public search.", "success");
+        await loadAdvertiserProperties();
+      } catch (error) {
+        showToast(`Could not update availability: ${error.message || error}`, "warning");
+      }
+    }
+
+    async function requestPropertyReactivation(propertyId) {
+      const reason = window.prompt("Why should this property be made available again? Please provide a brief reason:", "");
+      if (reason === null) return;
+      if (!reason.trim()) {
+        showToast("Please provide a reason for the reactivation request.", "warning");
+        return;
+      }
+      try {
+        const { data: userData, error: authError } = await opcSupabase.auth.getUser();
+        if (authError || !userData.user) throw new Error("Please sign in again.");
+        const { error } = await opcSupabase.from("opc_property_reactivation_requests").insert({
+          property_id: propertyId,
+          advertiser_user_id: userData.user.id,
+          reason: reason.trim()
+        });
+        if (error) throw error;
+        showToast("Reactivation request sent to the administrator.", "success");
+        await loadAdvertiserProperties(userData.user.id);
+      } catch (error) {
+        showToast(`Could not submit reactivation request: ${error.message || error}`, "warning");
       }
     }
 
@@ -2477,7 +2539,7 @@
     }
 
     async function refreshAdminDashboard() {
-      await Promise.all([loadAdminApplications(), loadAdminProperties(), loadAdminEditRequests()]);
+      await Promise.all([loadAdminApplications(), loadAdminProperties(), loadAdminEditRequests(), loadAdminReactivationRequests()]);
     }
 
     async function loadAdminApplications() {
@@ -2528,6 +2590,74 @@
       if (error) { showToast(`Could not review update: ${error.message}`, "warning"); return; }
       showToast(approve ? "Update approved. The original listing has been updated." : "Update rejected. The original listing was not changed.", "success");
       await Promise.all([loadAdminEditRequests(), loadAdminProperties()]);
+    }
+
+    async function loadAdminReactivationRequests() {
+      const holder = document.getElementById("opc-admin-reactivation-requests");
+      const count = document.getElementById("opc-admin-reactivation-count");
+      if (!holder || !count) return;
+      holder.innerHTML = '<div class="bg-white border rounded-xl p-4 text-sm text-slate-500">Loading reactivation requests...</div>';
+      const { data, error } = await opcSupabase
+        .from("opc_property_reactivation_requests")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) {
+        holder.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm text-rose-800">Could not load reactivation requests: ${escapeAdminText(error.message)}</div>`;
+        count.textContent = "Unavailable";
+        return;
+      }
+      const requests = data || [];
+      const pendingCount = requests.filter(request => request.status === "pending_review").length;
+      count.textContent = `${pendingCount} awaiting review · ${requests.length} total`;
+      if (!requests.length) {
+        holder.innerHTML = '<div class="bg-white border border-slate-200 rounded-xl p-4 text-sm text-slate-500">No reactivation requests yet.</div>';
+        return;
+      }
+      const propertyIds = [...new Set(requests.map(request => request.property_id))];
+      const { data: properties, error: propertyError } = await opcSupabase.from("properties").select("id, title, community, town, annual_rent, advertiser_user_id, availability").in("id", propertyIds);
+      if (propertyError) {
+        holder.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm text-rose-800">Could not load the related properties: ${escapeAdminText(propertyError.message)}</div>`;
+        return;
+      }
+      const propertyById = Object.fromEntries((properties || []).map(property => [property.id, property]));
+      holder.innerHTML = requests.map(request => {
+        const property = propertyById[request.property_id] || {};
+        const pending = request.status === "pending_review";
+        const statusClass = request.status === "approved" ? "bg-emerald-100 text-emerald-800" : request.status === "rejected" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800";
+        return `<article class="bg-white border border-orange-200 rounded-xl p-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div><h3 class="font-bold text-slate-900">${escapeAdminText(property.title || "Property reactivation")}</h3><p class="text-[11px] text-slate-500 mt-1">${escapeAdminText([property.community, property.town].filter(Boolean).join(", ") || "Location unavailable")}</p><p class="text-[11px] text-slate-500">Property ID: ${escapeAdminText(request.property_id)}</p></div>
+            <span class="text-[10px] font-bold rounded-full px-2 py-1 ${statusClass}">${escapeAdminText(request.status.replace("_", " "))}</span>
+          </div>
+          <p class="text-xs text-slate-700 mt-3"><strong>Advertiser ID:</strong> ${escapeAdminText(request.advertiser_user_id)}</p>
+          <p class="text-xs text-slate-700 mt-2"><strong>Reason:</strong> ${escapeAdminText(request.reason || "Not supplied")}</p>
+          <p class="text-xs text-slate-700 mt-2"><strong>Current availability:</strong> ${escapeAdminText(property.availability || "Unknown")}</p>
+          <p class="text-[11px] text-slate-400 mt-2">Submitted ${request.created_at ? new Date(request.created_at).toLocaleString() : "Date unavailable"}</p>
+          ${pending ? `<div class="flex flex-wrap gap-2 mt-4"><button type="button" onclick="reviewPropertyReactivationRequest('${escapeAdminText(request.id)}','approved')" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Approve and reactivate</button><button type="button" onclick="reviewPropertyReactivationRequest('${escapeAdminText(request.id)}','rejected')" class="bg-rose-600 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Reject request</button></div>` : `<p class="text-[11px] text-slate-500 mt-3">Reviewed ${request.reviewed_at ? new Date(request.reviewed_at).toLocaleString() : ""}. ${escapeAdminText(request.admin_notes || "")}</p>`}
+        </article>`;
+      }).join("");
+    }
+
+    async function reviewPropertyReactivationRequest(requestId, decision) {
+      const approving = decision === "approved";
+      const note = window.prompt(approving ? "Optional administrator note:" : "Please enter a reason for rejecting this request:", "");
+      if (note === null) return;
+      if (!approving && !note.trim()) {
+        showToast("Please provide a rejection reason.", "warning");
+        return;
+      }
+      if (!window.confirm(approving ? "Approve this request and make the property publicly available again?" : "Reject this reactivation request?")) return;
+      const { error } = await opcSupabase.rpc("review_property_reactivation_request", {
+        p_request_id: requestId,
+        p_decision: decision,
+        p_admin_notes: note.trim() || null
+      });
+      if (error) {
+        showToast(`Could not review reactivation request: ${error.message}`, "warning");
+        return;
+      }
+      showToast(approving ? "Property reactivated and made publicly available." : "Reactivation request rejected.", "success");
+      await Promise.all([loadAdminReactivationRequests(), loadAdminProperties()]);
     }
 
     async function loadAdminProperties() {
