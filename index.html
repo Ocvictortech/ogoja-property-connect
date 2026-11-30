@@ -798,33 +798,46 @@
       </section>
       <section id="admin-dashboard-panel" class="hidden">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-7"><div><p class="text-xs font-bold uppercase tracking-wider text-opc-purple mb-1">Private administration</p><h1 class="text-2xl font-bold text-slate-900">OPC Admin Dashboard</h1><p id="opc-admin-session-email" class="text-xs text-slate-500 mt-1"></p></div><div class="flex gap-2"><button type="button" onclick="refreshAdminDashboard()" class="border border-slate-300 rounded-xl px-4 py-2 text-xs font-bold">Refresh</button><button type="button" onclick="handleOpcAdminSignOut()" class="bg-slate-900 text-white rounded-xl px-4 py-2 text-xs font-bold">Sign out</button></div></div>
-        <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 mb-6 text-xs text-blue-900">Access is checked against the <strong>opc_admins</strong> table in Supabase. Advertiser decisions are saved to the database.</div>
-        <div class="mb-8"><div class="flex items-center justify-between gap-3 mb-3"><h2 class="text-base font-bold text-slate-900">Advertiser applications</h2><span id="opc-admin-application-count" class="text-xs font-semibold text-slate-500">Loading...</span></div><div id="opc-admin-applications-list" class="space-y-3"><div class="bg-white border border-slate-200 rounded-xl p-5 text-sm text-slate-500">Loading applications...</div></div></div>
-        <div class="mt-8 mb-8">
-          <div class="flex items-center justify-between gap-3 mb-3"><h2 class="text-base font-bold text-slate-900">Property update requests</h2><span id="opc-admin-edit-count" class="text-xs font-semibold text-slate-500">Loading...</span></div>
-          <div id="opc-admin-edit-requests" class="space-y-3"><div class="bg-white border rounded-xl p-5 text-sm text-slate-500">Loading update requests...</div></div>
-        </div>
-        <div class="mt-8 mb-8">
-          <div class="flex items-center justify-between gap-3 mb-3"><h2 class="text-base font-bold text-slate-900">Property reactivation requests</h2><span id="opc-admin-reactivation-count" class="text-xs font-semibold text-slate-500">Loading...</span></div>
-          <div id="opc-admin-reactivation-requests" class="space-y-3"><div class="bg-white border rounded-xl p-5 text-sm text-slate-500">Loading reactivation requests...</div></div>
-        </div>
-        <div class="mt-8 mb-8">
-          <div class="flex items-center justify-between gap-3 mb-3"><h2 class="text-base font-bold text-slate-900">Property removal requests</h2><span id="opc-admin-removal-count" class="text-xs font-semibold text-slate-500">Loading...</span></div>
-          <div id="opc-admin-removal-requests" class="space-y-3"><div class="bg-white border rounded-xl p-5 text-sm text-slate-500">Loading removal requests...</div></div>
-        </div>
-        <div class="mt-8 mb-8">
-          <div class="flex items-center justify-between gap-3 mb-3"><h2 class="text-base font-bold text-slate-900">Archived properties</h2><span id="opc-admin-archive-count" class="text-xs font-semibold text-slate-500">Loading...</span></div>
-          <div id="opc-admin-archive-list" class="space-y-3"><div class="bg-white border rounded-xl p-5 text-sm text-slate-500">Loading archive history...</div></div>
-        </div>
-        <div class="mt-8">
-          <div class="flex items-center justify-between gap-3 mb-3">
-            <h2 class="text-base font-bold text-slate-900">Property listing review</h2>
-            <span id="opc-admin-property-count" class="text-xs font-semibold text-slate-500">Loading...</span>
+        <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 mb-5 text-xs text-blue-900">Access is checked against the <strong>opc_admins</strong> table in Supabase. Advertiser decisions are saved to the database.</div>
+        <nav class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-6" aria-label="Administrator dashboard sections">
+          <button type="button" onclick="showAdminSection('overview')" data-admin-tab="overview" class="admin-tab bg-opc-blue text-white rounded-xl px-3 py-3 text-xs font-bold">Overview</button>
+          <button type="button" onclick="showAdminSection('advertisers')" data-admin-tab="advertisers" class="admin-tab bg-white border rounded-xl px-3 py-3 text-xs font-bold text-slate-700">Advertisers</button>
+          <button type="button" onclick="showAdminSection('properties')" data-admin-tab="properties" class="admin-tab bg-white border rounded-xl px-3 py-3 text-xs font-bold text-slate-700">Properties</button>
+          <button type="button" onclick="showAdminSection('requests')" data-admin-tab="requests" class="admin-tab bg-white border rounded-xl px-3 py-3 text-xs font-bold text-slate-700">Pending requests</button>
+          <button type="button" onclick="showAdminSection('history')" data-admin-tab="history" class="admin-tab bg-white border rounded-xl px-3 py-3 text-xs font-bold text-slate-700 col-span-2 sm:col-span-1">History &amp; archive</button>
+        </nav>
+        <section id="admin-section-overview" class="admin-section space-y-4">
+          <div><h2 class="text-lg font-bold text-slate-900">Administration overview</h2><p class="text-xs text-slate-500 mt-1">A quick view of items requiring attention. Open a section to manage its records.</p></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <button type="button" onclick="showAdminSection('advertisers')" class="text-left bg-white border rounded-xl p-4"><span class="block text-2xl font-extrabold text-slate-900" id="admin-overview-advertisers">—</span><span class="text-xs text-slate-500">Advertiser accounts</span></button>
+            <button type="button" onclick="showAdminSection('properties')" class="text-left bg-white border rounded-xl p-4"><span class="block text-2xl font-extrabold text-slate-900" id="admin-overview-properties">—</span><span class="text-xs text-slate-500">Pending listings</span></button>
+            <button type="button" onclick="showAdminSection('requests')" class="text-left bg-white border rounded-xl p-4"><span class="block text-2xl font-extrabold text-slate-900" id="admin-overview-requests">—</span><span class="text-xs text-slate-500">Pending requests</span></button>
+            <button type="button" onclick="showAdminSection('history')" class="text-left bg-white border rounded-xl p-4"><span class="block text-2xl font-extrabold text-slate-900" id="admin-overview-archived">—</span><span class="text-xs text-slate-500">Archived properties</span></button>
           </div>
-          <div id="opc-admin-properties-list" class="space-y-4">
-            <div class="bg-white border border-slate-200 rounded-xl p-5 text-sm text-slate-500">Loading property submissions...</div>
-          </div>
-        </div>
+          <div class="bg-white border rounded-xl p-4"><h3 class="font-bold text-sm text-slate-900 mb-2">Your work queue</h3><p class="text-xs text-slate-600">Start with pending advertiser applications, property submissions and requests. Completed decisions are kept separately under History &amp; archive.</p></div>
+        </section>
+        <section id="admin-section-advertisers" class="admin-section hidden space-y-4">
+          <div><h2 class="text-lg font-bold text-slate-900">Advertisers</h2><p class="text-xs text-slate-500 mt-1">Each advertiser has an individual profile containing their listings and request history.</p></div>
+          <div class="flex items-center justify-between gap-3 mb-2"><h3 class="text-sm font-bold text-slate-900">Advertiser accounts and applications</h3><span id="opc-admin-application-count" class="text-xs font-semibold text-slate-500">Loading...</span></div>
+          <div id="opc-admin-applications-list" class="space-y-3"><div class="bg-white border border-slate-200 rounded-xl p-5 text-sm text-slate-500">Loading applications...</div></div>
+          <div id="opc-admin-advertiser-profile" class="hidden border-t pt-5 mt-5"></div>
+        </section>
+        <section id="admin-section-properties" class="admin-section hidden space-y-4">
+          <div><h2 class="text-lg font-bold text-slate-900">Property listings</h2><p class="text-xs text-slate-500 mt-1">Review new submissions and manage existing listings.</p></div>
+          <div class="flex items-center justify-between gap-3 mb-3"><h3 class="text-sm font-bold text-slate-900">Property listing review</h3><span id="opc-admin-property-count" class="text-xs font-semibold text-slate-500">Loading...</span></div>
+          <div id="opc-admin-properties-list" class="space-y-4"><div class="bg-white border border-slate-200 rounded-xl p-5 text-sm text-slate-500">Loading property submissions...</div></div>
+        </section>
+        <section id="admin-section-requests" class="admin-section hidden space-y-5">
+          <div><h2 class="text-lg font-bold text-slate-900">Pending requests</h2><p class="text-xs text-slate-500 mt-1">Review outstanding advertiser requests here. Completed decisions belong in History &amp; archive.</p></div>
+          <div class="bg-white border rounded-xl p-4"><div class="flex items-center justify-between gap-3 mb-3"><h3 class="text-sm font-bold text-slate-900">Property update requests</h3><span id="opc-admin-edit-count" class="text-xs font-semibold text-slate-500">Loading...</span></div><div id="opc-admin-edit-requests" class="space-y-3"><div class="text-sm text-slate-500">Loading update requests...</div></div></div>
+          <div class="bg-white border rounded-xl p-4"><div class="flex items-center justify-between gap-3 mb-3"><h3 class="text-sm font-bold text-slate-900">Property reactivation requests</h3><span id="opc-admin-reactivation-count" class="text-xs font-semibold text-slate-500">Loading...</span></div><div id="opc-admin-reactivation-requests" class="space-y-3"><div class="text-sm text-slate-500">Loading reactivation requests...</div></div></div>
+          <div class="bg-white border rounded-xl p-4"><div class="flex items-center justify-between gap-3 mb-3"><h3 class="text-sm font-bold text-slate-900">Property removal requests</h3><span id="opc-admin-removal-count" class="text-xs font-semibold text-slate-500">Loading...</span></div><div id="opc-admin-removal-requests" class="space-y-3"><div class="text-sm text-slate-500">Loading removal requests...</div></div></div>
+        </section>
+        <section id="admin-section-history" class="admin-section hidden space-y-4">
+          <div><h2 class="text-lg font-bold text-slate-900">History &amp; archive</h2><p class="text-xs text-slate-500 mt-1">Past decisions and archived property records are kept here, away from your daily work queue.</p></div>
+          <div class="bg-white border rounded-xl p-4"><div class="flex items-center justify-between gap-3 mb-3"><h3 class="text-sm font-bold text-slate-900">Archived properties</h3><span id="opc-admin-archive-count" class="text-xs font-semibold text-slate-500">Loading...</span></div><div id="opc-admin-archive-list" class="space-y-3"><div class="text-sm text-slate-500">Loading archive history...</div></div></div>
+          <div class="bg-white border rounded-xl p-4"><h3 class="text-sm font-bold text-slate-900 mb-2">Completed request records</h3><p class="text-xs text-slate-500">Completed request records remain available in the request sections for now. The next refinement will separate pending and completed records and add controlled history clearing.</p></div>
+        </section>
       </section>
     </div>
 
@@ -2592,8 +2605,59 @@
       return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
     }
 
+    function showAdminSection(section) {
+      document.querySelectorAll(".admin-section").forEach(panel => panel.classList.add("hidden"));
+      const target = document.getElementById(`admin-section-${section}`);
+      if (target) target.classList.remove("hidden");
+      document.querySelectorAll("[data-admin-tab]").forEach(button => {
+        const active = button.dataset.adminTab === section;
+        button.className = `admin-tab rounded-xl px-3 py-3 text-xs font-bold ${active ? "bg-opc-blue text-white" : "bg-white border text-slate-700"}`;
+      });
+      const profile = document.getElementById("opc-admin-advertiser-profile");
+      if (section !== "advertisers" && profile) profile.classList.add("hidden");
+    }
+
+    async function updateAdminOverview() {
+      const [advertisers, properties, edits, reactivations, removals, archived] = await Promise.all([
+        opcSupabase.from("opc_advertisers").select("user_id", {count:"exact", head:true}),
+        opcSupabase.from("properties").select("id", {count:"exact", head:true}).eq("status", "pending_review"),
+        opcSupabase.from("opc_property_edit_requests").select("id", {count:"exact", head:true}).eq("status", "pending_review"),
+        opcSupabase.from("opc_property_reactivation_requests").select("id", {count:"exact", head:true}).eq("status", "pending_review"),
+        opcSupabase.from("opc_property_removal_requests").select("id", {count:"exact", head:true}).eq("status", "pending_review"),
+        opcSupabase.from("properties").select("id", {count:"exact", head:true}).eq("status", "archived")
+      ]);
+      const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value == null ? "—" : String(value); };
+      set("admin-overview-advertisers", advertisers.count);
+      set("admin-overview-properties", properties.count);
+      set("admin-overview-requests", [edits.count, reactivations.count, removals.count].every(v => v == null) ? null : (edits.count || 0) + (reactivations.count || 0) + (removals.count || 0));
+      set("admin-overview-archived", archived.count);
+    }
+
+    async function openAdminAdvertiserProfile(userId) {
+      const box = document.getElementById("opc-admin-advertiser-profile");
+      if (!box) return;
+      box.classList.remove("hidden");
+      box.innerHTML = '<div class="text-sm text-slate-500 py-4">Loading advertiser profile...</div>';
+      const [a, props, edits, reactivations, removals] = await Promise.all([
+        opcSupabase.from("opc_advertisers").select("*").eq("user_id", userId).maybeSingle(),
+        opcSupabase.from("properties").select("id,title,accommodation_type,community,town,annual_rent,status,availability,created_at").eq("advertiser_user_id", userId).order("created_at", {ascending:false}),
+        opcSupabase.from("opc_property_edit_requests").select("id,property_id,status,change_reason,created_at,reviewed_at,admin_notes").eq("advertiser_user_id", userId).order("created_at", {ascending:false}),
+        opcSupabase.from("opc_property_reactivation_requests").select("id,property_id,status,reason,created_at,reviewed_at,admin_notes").eq("advertiser_user_id", userId).order("created_at", {ascending:false}),
+        opcSupabase.from("opc_property_removal_requests").select("id,property_id,status,reason,created_at,reviewed_at,admin_notes").eq("advertiser_user_id", userId).order("created_at", {ascending:false})
+      ]);
+      if (a.error || !a.data) { box.innerHTML = `<p class="text-sm text-rose-700">Could not load advertiser profile: ${escapeAdminText(a.error?.message || "Advertiser not found")}</p>`; return; }
+      const app = a.data, listings = props.data || [];
+      const reqs = [...(edits.data || []).map(x=>({...x,kind:"Listing edit",detail:x.change_reason})), ...(reactivations.data || []).map(x=>({...x,kind:"Reactivation",detail:x.reason})), ...(removals.data || []).map(x=>({...x,kind:"Removal",detail:x.reason}))].sort((x,y)=>new Date(y.created_at)-new Date(x.created_at));
+      box.innerHTML = `<div class="flex flex-wrap justify-between items-start gap-3 mb-4"><div><p class="text-xs font-bold uppercase tracking-wide text-opc-purple">Advertiser profile</p><h3 class="text-xl font-bold text-slate-900 mt-1">${escapeAdminText(app.full_name || "Advertiser")}</h3><p class="text-[11px] text-slate-500 break-all">Account ID: ${escapeAdminText(userId)}</p></div><button type="button" onclick="document.getElementById('opc-admin-advertiser-profile').classList.add('hidden')" class="border rounded-lg px-3 py-2 text-xs font-bold">Close profile</button></div>
+        <div class="grid sm:grid-cols-2 gap-3 mb-5"><div class="bg-slate-50 rounded-xl p-3 text-xs"><p><strong>Account type:</strong> ${escapeAdminText(app.account_type)}</p><p class="mt-1"><strong>Status:</strong> ${escapeAdminText(app.status)}</p><p class="mt-1"><strong>Community:</strong> ${escapeAdminText(app.community)}</p></div><div class="bg-slate-50 rounded-xl p-3 text-xs"><p><strong>Phone:</strong> ${escapeAdminText(app.phone_number)}</p><p class="mt-1"><strong>WhatsApp:</strong> ${escapeAdminText(app.whatsapp_number || "Not provided")}</p><p class="mt-1"><strong>Registered:</strong> ${app.created_at ? new Date(app.created_at).toLocaleDateString("en-NG") : "Unknown"}</p></div></div>
+        <h4 class="font-bold text-sm text-slate-900 mb-2">Properties (${listings.length})</h4>${listings.length ? `<div class="space-y-2 mb-5">${listings.map(p=>`<div class="border rounded-lg p-3 text-xs"><div class="flex justify-between gap-2"><strong>${escapeAdminText(p.title || "Untitled listing")}</strong><span class="text-slate-500">${escapeAdminText(p.status)}${p.availability ? " · "+escapeAdminText(p.availability) : ""}</span></div><p class="text-slate-500 mt-1">${escapeAdminText([p.accommodation_type,p.community,p.town].filter(Boolean).join(" · "))} · ₦${Number(p.annual_rent||0).toLocaleString("en-NG")}</p><p class="text-[10px] text-slate-400 mt-1">${escapeAdminText(p.id)}</p></div>`).join("")}</div>` : '<p class="text-xs text-slate-500 mb-5">No property listings submitted.</p>'}
+        <h4 class="font-bold text-sm text-slate-900 mb-2">Request history (${reqs.length})</h4>${reqs.length ? `<div class="space-y-2">${reqs.map(r=>`<div class="border rounded-lg p-3 text-xs"><div class="flex justify-between gap-2"><strong>${escapeAdminText(r.kind)}</strong><span>${escapeAdminText(r.status)}</span></div><p class="text-slate-600 mt-1">${escapeAdminText(r.detail || "No reason supplied")}</p><p class="text-[10px] text-slate-400 mt-1">${r.created_at ? new Date(r.created_at).toLocaleString("en-NG") : "Date unavailable"} · Property ${escapeAdminText(r.property_id)}</p></div>`).join("")}</div>` : '<p class="text-xs text-slate-500">No requests recorded for this advertiser.</p>'}`;
+      box.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+
     async function refreshAdminDashboard() {
-      await Promise.all([loadAdminApplications(), loadAdminProperties(), loadAdminEditRequests(), loadAdminReactivationRequests(), loadAdminRemovalRequests(), loadAdminArchiveHistory()]);
+      await Promise.all([loadAdminApplications(), loadAdminProperties(), loadAdminEditRequests(), loadAdminReactivationRequests(), loadAdminRemovalRequests(), loadAdminArchiveHistory(), updateAdminOverview()]);
+      showAdminSection("overview");
     }
 
     async function loadAdminApplications() {
@@ -2607,8 +2671,23 @@
       list.innerHTML = data.map(app => {
         const pending = app.status === "pending";
         const statusClass = app.status === "approved" ? "bg-emerald-100 text-emerald-800" : app.status === "rejected" ? "bg-rose-100 text-rose-800" : app.status === "suspended" ? "bg-slate-200 text-slate-700" : "bg-amber-100 text-amber-800";
-        return `<article class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div class="font-bold text-slate-900">${escapeAdminText(app.full_name)}</div><span class="text-[11px] font-bold uppercase rounded-full px-2.5 py-1 ${statusClass}">${escapeAdminText(app.status)}</span></div><div class="grid sm:grid-cols-2 gap-x-5 gap-y-2 text-xs text-slate-600"><p><strong>Account type:</strong> ${escapeAdminText(app.account_type)}</p><p><strong>Community:</strong> ${escapeAdminText(app.community)}</p><p><strong>Phone:</strong> ${escapeAdminText(app.phone_number)}</p><p><strong>WhatsApp:</strong> ${escapeAdminText(app.whatsapp_number || "Not provided")}</p><p class="sm:col-span-2"><strong>Verification details:</strong> ${escapeAdminText(app.verification_details || "Not provided")}</p><p class="sm:col-span-2 text-slate-400"><strong>Submitted:</strong> ${app.created_at ? new Date(app.created_at).toLocaleString() : "Date unavailable"}</p></div>${pending ? `<div class="flex flex-wrap gap-2 mt-4"><button type="button" onclick="reviewAdvertiserApplication('${app.user_id}', 'approved')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Approve advertiser</button><button type="button" onclick="reviewAdvertiserApplication('${app.user_id}', 'rejected')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Reject application</button></div>` : ""}</article>`;
+        return `<article class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div class="font-bold text-slate-900">${escapeAdminText(app.full_name)}</div><span class="text-[11px] font-bold uppercase rounded-full px-2.5 py-1 ${statusClass}">${escapeAdminText(app.status)}</span></div><div class="grid sm:grid-cols-2 gap-x-5 gap-y-2 text-xs text-slate-600"><p><strong>Account type:</strong> ${escapeAdminText(app.account_type)}</p><p><strong>Community:</strong> ${escapeAdminText(app.community)}</p><p><strong>Phone:</strong> ${escapeAdminText(app.phone_number)}</p><p><strong>WhatsApp:</strong> ${escapeAdminText(app.whatsapp_number || "Not provided")}</p><p class="sm:col-span-2"><strong>Verification details:</strong> ${escapeAdminText(app.verification_details || "Not provided")}</p><p class="sm:col-span-2 text-slate-400"><strong>Submitted:</strong> ${app.created_at ? new Date(app.created_at).toLocaleString() : "Date unavailable"}</p></div><div class="flex flex-wrap gap-2 mt-4"><button type="button" onclick="openAdminAdvertiserProfile('${app.user_id}')" class="border border-opc-blue text-opc-blue text-xs font-bold px-4 py-2.5 rounded-lg">Open advertiser profile</button>${pending ? `<button type="button" onclick="reviewAdvertiserApplication('${app.user_id}', 'approved')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Approve advertiser</button><button type="button" onclick="reviewAdvertiserApplication('${app.user_id}', 'rejected')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Reject application</button>` : ""}</div></article>`;
       }).join("");
+    }
+
+    function collapseCompletedAdminRequests(holder, label) {
+      const completed = [...holder.querySelectorAll("[data-request-status]")].filter(card => card.dataset.requestStatus !== "pending_review");
+      if (!completed.length) return;
+      const details = document.createElement("details");
+      details.className = "mt-3 border-t pt-3";
+      const summary = document.createElement("summary");
+      summary.className = "cursor-pointer text-xs font-bold text-slate-600";
+      summary.textContent = `Completed ${label} (${completed.length})`;
+      const archive = document.createElement("div");
+      archive.className = "space-y-3 mt-3";
+      completed.forEach(card => archive.appendChild(card));
+      details.append(summary, archive);
+      holder.appendChild(details);
     }
 
     async function loadAdminEditRequests() {
@@ -2630,8 +2709,9 @@
         const formatValue = (key,value) => key === "annual_rent" ? `₦${Number(value||0).toLocaleString("en-NG")}` : (value || "Not provided");
         const comparison = keys.map(([label,key]) => `<div class="grid grid-cols-2 gap-2 py-2 border-b border-slate-100"><div><p class="text-[10px] uppercase font-bold text-slate-400">Current ${label}</p><p class="text-xs text-slate-600 break-words">${escapeAdminText(formatValue(key,original[key]))}</p></div><div><p class="text-[10px] uppercase font-bold text-violet-700">Proposed ${label}</p><p class="text-xs text-slate-900 break-words">${escapeAdminText(formatValue(key,d[key]))}</p></div></div>`).join("");
         const statusClass = r.status === "approved" ? "bg-emerald-100 text-emerald-800" : r.status === "rejected" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800";
-        return `<article class="bg-white border border-violet-200 rounded-xl p-4"><div class="flex flex-wrap justify-between gap-2 items-start"><div><span class="inline-block text-[10px] font-bold uppercase tracking-wide bg-violet-100 text-violet-800 rounded-full px-2 py-1 mb-2">Update request</span><h3 class="font-bold text-slate-900">${escapeAdminText(d.title || "Property update")}</h3><p class="text-[11px] text-slate-500 mt-1">Original property ID: ${escapeAdminText(r.property_id)}</p><p class="text-[11px] text-slate-500">Request ID: ${escapeAdminText(r.id)}</p></div><span class="text-[10px] font-bold rounded-full px-2 py-1 ${statusClass}">${escapeAdminText(r.status.replace("_"," "))}</span></div><p class="text-xs text-slate-700 mt-3"><strong>Advertiser ID:</strong> ${escapeAdminText(r.advertiser_user_id)}</p><p class="text-xs text-slate-700 mt-2"><strong>Reason:</strong> ${escapeAdminText(r.change_reason || "Not supplied")}</p><details class="mt-3"><summary class="cursor-pointer text-xs font-bold text-opc-blue">Compare current listing with proposed changes</summary><div class="grid grid-cols-2 gap-2 mt-2 mb-1"><p class="text-[10px] font-bold text-slate-500">CURRENT LISTING</p><p class="text-[10px] font-bold text-violet-700">PROPOSED UPDATE</p></div>${comparison}</details>${r.status === "pending_review" ? `<div class="flex flex-wrap gap-2 mt-4"><button type="button" onclick="reviewPropertyEditRequest('${escapeAdminText(r.id)}','approved')" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Approve and update original listing</button><button type="button" onclick="reviewPropertyEditRequest('${escapeAdminText(r.id)}','rejected')" class="bg-rose-600 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Reject update</button></div>` : `<p class="text-[11px] text-slate-500 mt-3">Reviewed ${r.reviewed_at ? new Date(r.reviewed_at).toLocaleString() : ""}. ${escapeAdminText(r.admin_notes || "")}</p>`}</article>`;
+        return `<article data-request-status="${escapeAdminText(r.status)}" class="bg-white border border-violet-200 rounded-xl p-4"><div class="flex flex-wrap justify-between gap-2 items-start"><div><span class="inline-block text-[10px] font-bold uppercase tracking-wide bg-violet-100 text-violet-800 rounded-full px-2 py-1 mb-2">Update request</span><h3 class="font-bold text-slate-900">${escapeAdminText(d.title || "Property update")}</h3><p class="text-[11px] text-slate-500 mt-1">Original property ID: ${escapeAdminText(r.property_id)}</p><p class="text-[11px] text-slate-500">Request ID: ${escapeAdminText(r.id)}</p></div><span class="text-[10px] font-bold rounded-full px-2 py-1 ${statusClass}">${escapeAdminText(r.status.replace("_"," "))}</span></div><p class="text-xs text-slate-700 mt-3"><strong>Advertiser ID:</strong> ${escapeAdminText(r.advertiser_user_id)}</p><p class="text-xs text-slate-700 mt-2"><strong>Reason:</strong> ${escapeAdminText(r.change_reason || "Not supplied")}</p><details class="mt-3"><summary class="cursor-pointer text-xs font-bold text-opc-blue">Compare current listing with proposed changes</summary><div class="grid grid-cols-2 gap-2 mt-2 mb-1"><p class="text-[10px] font-bold text-slate-500">CURRENT LISTING</p><p class="text-[10px] font-bold text-violet-700">PROPOSED UPDATE</p></div>${comparison}</details>${r.status === "pending_review" ? `<div class="flex flex-wrap gap-2 mt-4"><button type="button" onclick="reviewPropertyEditRequest('${escapeAdminText(r.id)}','approved')" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Approve and update original listing</button><button type="button" onclick="reviewPropertyEditRequest('${escapeAdminText(r.id)}','rejected')" class="bg-rose-600 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Reject update</button></div>` : `<p class="text-[11px] text-slate-500 mt-3">Reviewed ${r.reviewed_at ? new Date(r.reviewed_at).toLocaleString() : ""}. ${escapeAdminText(r.admin_notes || "")}</p>`}</article>`;
       }).join("");
+      collapseCompletedAdminRequests(holder, "property update requests");
     }
 
     async function reviewPropertyEditRequest(requestId, decision) {
@@ -2678,7 +2758,7 @@
         const property = propertyById[request.property_id] || {};
         const pending = request.status === "pending_review";
         const statusClass = request.status === "approved" ? "bg-emerald-100 text-emerald-800" : request.status === "rejected" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800";
-        return `<article class="bg-white border border-orange-200 rounded-xl p-4">
+        return `<article data-request-status="${escapeAdminText(request.status)}" class="bg-white border border-orange-200 rounded-xl p-4">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div><h3 class="font-bold text-slate-900">${escapeAdminText(property.title || "Property reactivation")}</h3><p class="text-[11px] text-slate-500 mt-1">${escapeAdminText([property.community, property.town].filter(Boolean).join(", ") || "Location unavailable")}</p><p class="text-[11px] text-slate-500">Property ID: ${escapeAdminText(request.property_id)}</p></div>
             <span class="text-[10px] font-bold rounded-full px-2 py-1 ${statusClass}">${escapeAdminText(request.status.replace("_", " "))}</span>
@@ -2690,6 +2770,7 @@
           ${pending ? `<div class="flex flex-wrap gap-2 mt-4"><button type="button" onclick="reviewPropertyReactivationRequest('${escapeAdminText(request.id)}','approved')" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Approve and reactivate</button><button type="button" onclick="reviewPropertyReactivationRequest('${escapeAdminText(request.id)}','rejected')" class="bg-rose-600 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Reject request</button></div>` : `<p class="text-[11px] text-slate-500 mt-3">Reviewed ${request.reviewed_at ? new Date(request.reviewed_at).toLocaleString() : ""}. ${escapeAdminText(request.admin_notes || "")}</p>`}
         </article>`;
       }).join("");
+      collapseCompletedAdminRequests(holder, "reactivation requests");
     }
 
     async function reviewPropertyReactivationRequest(requestId, decision) {
@@ -2743,12 +2824,13 @@
       holder.innerHTML = rows.map(r => {
         const p = byId[r.property_id] || {};
         const statusClass = r.status === "approved" ? "bg-emerald-100 text-emerald-800" : r.status === "rejected" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800";
-        return `<article class="bg-white border border-rose-200 rounded-xl p-4">
+        return `<article data-request-status="${escapeAdminText(r.status)}" class="bg-white border border-rose-200 rounded-xl p-4">
           <div class="flex flex-wrap items-start justify-between gap-2"><div><h3 class="font-bold text-slate-900">${escapeAdminText(p.title || "Property listing")}</h3><p class="text-[11px] text-slate-500 mt-1">Property ID: ${escapeAdminText(r.property_id)}</p><p class="text-xs text-slate-600">${escapeAdminText([p.community,p.town].filter(Boolean).join(", "))} · ${p.annual_rent ? "₦"+Number(p.annual_rent).toLocaleString("en-NG")+" yearly" : "Rent unavailable"}</p></div><span class="text-[11px] font-bold uppercase rounded-full px-2.5 py-1 ${statusClass}">${escapeAdminText(r.status.replace("_"," "))}</span></div>
           <p class="text-xs text-slate-700 mt-3"><strong>Advertiser ID:</strong> ${escapeAdminText(r.advertiser_user_id)}</p><p class="text-xs text-slate-700 mt-2"><strong>Reason:</strong> ${escapeAdminText(r.reason)}</p><p class="text-[11px] text-slate-400 mt-2">Submitted ${r.created_at ? new Date(r.created_at).toLocaleString("en-NG") : "date unavailable"}</p>
           ${r.status === "pending_review" ? `<div class="flex flex-wrap gap-2 mt-4"><button type="button" onclick="reviewPropertyRemovalRequest('${escapeAdminText(r.id)}','approved')" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Approve and archive</button><button type="button" onclick="reviewPropertyRemovalRequest('${escapeAdminText(r.id)}','rejected')" class="bg-rose-600 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Reject request</button></div>` : `<p class="text-[11px] text-slate-500 mt-3">Reviewed ${r.reviewed_at ? new Date(r.reviewed_at).toLocaleString("en-NG") : ""}. ${escapeAdminText(r.admin_notes || "")}</p>`}
         </article>`;
       }).join("");
+      collapseCompletedAdminRequests(holder, "removal requests");
     }
 
     async function reviewPropertyRemovalRequest(requestId, decision) {
