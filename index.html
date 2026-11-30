@@ -2895,7 +2895,21 @@
       holder.innerHTML = rows.map(p => `<article class="bg-white border border-slate-200 rounded-xl p-4">
         <div class="flex flex-wrap justify-between gap-2"><div><h3 class="font-bold text-slate-900">${escapeAdminText(p.title || "Untitled property")}</h3><p class="text-xs text-slate-600 mt-1">${escapeAdminText([p.community,p.town].filter(Boolean).join(", "))} · ₦${Number(p.annual_rent || 0).toLocaleString("en-NG")} yearly</p><p class="text-[11px] text-slate-500 mt-1">Property ID: ${escapeAdminText(p.id)}</p></div><span class="text-[11px] font-bold bg-slate-100 text-slate-700 rounded-full px-2.5 py-1">Archived</span></div>
         <p class="text-xs text-slate-700 mt-3"><strong>Reason:</strong> ${escapeAdminText(p.archive_reason || "Not recorded")}</p><p class="text-[11px] text-slate-500 mt-1"><strong>Archived:</strong> ${p.archived_at ? new Date(p.archived_at).toLocaleString("en-NG") : "Date unavailable"}</p><p class="text-[11px] text-slate-500"><strong>Administrator ID:</strong> ${escapeAdminText(p.archived_by || "Not recorded")}</p>
+        <div class="mt-4 pt-3 border-t border-slate-100"><button type="button" onclick="adminRestoreArchivedProperty('${escapeAdminText(p.id)}')" class="bg-opc-blue hover:bg-opc-blueDark text-white text-xs font-bold px-4 py-2.5 rounded-lg">Restore property</button><p class="text-[11px] text-slate-500 mt-2">Restored properties return as approved but unavailable. The advertiser must request reactivation before public listing.</p></div>
       </article>`).join("");
+    }
+
+    async function adminRestoreArchivedProperty(propertyId) {
+      if (!window.confirm("Restore this archived property? It will return as approved but remain unavailable to the public.")) return;
+      const { data, error } = await opcSupabase.rpc("admin_restore_archived_property", {
+        p_property_id: propertyId
+      });
+      if (error) {
+        showToast(`Could not restore property: ${error.message}`, "warning");
+        return;
+      }
+      showToast(data || "Property restored successfully. It remains unavailable.", "success");
+      await Promise.all([loadAdminArchiveHistory(), loadAdminProperties(), updateAdminOverview()]);
     }
 
     async function loadAdminProperties() {
