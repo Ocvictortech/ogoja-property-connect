@@ -1425,11 +1425,16 @@
         propertyForm.classList.remove("hidden");
         document.getElementById("advertiser-property-dashboard").classList.remove("hidden");
         await loadAdvertiserProperties(user.id);
-      } else if (application.status === "rejected" || application.status === "suspended") {
+      } else if (application.status === "suspended") {
         document.getElementById("advertiser-property-dashboard").classList.add("hidden");
         propertyForm.classList.add("hidden");
         statusBox.className = "rounded-xl border border-rose-200 bg-rose-50 p-4";
-        statusBox.innerHTML = `<h3 class="font-bold text-rose-900">Application ${escapeHtml(application.status)}</h3><p class="text-sm text-rose-800 mt-1">Please contact the Ogoja Property Connect team for clarification or next steps.</p>`;
+        statusBox.innerHTML = `<h3 class="font-bold text-rose-900">Advertiser account suspended</h3><p class="text-sm text-rose-800 mt-1">Your advertiser access is currently suspended. You cannot submit new properties or requests. Please contact the Ogoja Property Connect team for clarification or next steps.</p>${application.admin_notes ? `<p class="text-sm text-rose-800 mt-2"><strong>Administrator note:</strong> ${escapeHtml(application.admin_notes)}</p>` : ""}`;
+      } else if (application.status === "rejected") {
+        document.getElementById("advertiser-property-dashboard").classList.add("hidden");
+        propertyForm.classList.add("hidden");
+        statusBox.className = "rounded-xl border border-rose-200 bg-rose-50 p-4";
+        statusBox.innerHTML = `<h3 class="font-bold text-rose-900">Application rejected</h3><p class="text-sm text-rose-800 mt-1">Please contact the Ogoja Property Connect team for clarification or next steps.</p>`;
       } else {
         document.getElementById("advertiser-property-dashboard").classList.add("hidden");
         propertyForm.classList.add("hidden");
@@ -2638,21 +2643,62 @@
       if (!box) return;
       box.classList.remove("hidden");
       box.innerHTML = '<div class="text-sm text-slate-500 py-4">Loading advertiser profile...</div>';
-      const [a, props, edits, reactivations, removals] = await Promise.all([
+      const [a, props, edits, reactivations, removals, suspensionHistory] = await Promise.all([
         opcSupabase.from("opc_advertisers").select("*").eq("user_id", userId).maybeSingle(),
         opcSupabase.from("properties").select("id,title,accommodation_type,community,town,annual_rent,status,availability,created_at").eq("advertiser_user_id", userId).order("created_at", {ascending:false}),
         opcSupabase.from("opc_property_edit_requests").select("id,property_id,status,change_reason,created_at,reviewed_at,admin_notes").eq("advertiser_user_id", userId).order("created_at", {ascending:false}),
         opcSupabase.from("opc_property_reactivation_requests").select("id,property_id,status,reason,created_at,reviewed_at,admin_notes").eq("advertiser_user_id", userId).order("created_at", {ascending:false}),
-        opcSupabase.from("opc_property_removal_requests").select("id,property_id,status,reason,created_at,reviewed_at,admin_notes").eq("advertiser_user_id", userId).order("created_at", {ascending:false})
+        opcSupabase.from("opc_property_removal_requests").select("id,property_id,status,reason,created_at,reviewed_at,admin_notes").eq("advertiser_user_id", userId).order("created_at", {ascending:false}),
+        opcSupabase.from("opc_advertiser_suspension_history").select("id,action,reason,performed_by,created_at").eq("advertiser_user_id", userId).order("created_at", {ascending:false})
       ]);
       if (a.error || !a.data) { box.innerHTML = `<p class="text-sm text-rose-700">Could not load advertiser profile: ${escapeAdminText(a.error?.message || "Advertiser not found")}</p>`; return; }
       const app = a.data, listings = props.data || [];
       const reqs = [...(edits.data || []).map(x=>({...x,kind:"Listing edit",detail:x.change_reason})), ...(reactivations.data || []).map(x=>({...x,kind:"Reactivation",detail:x.reason})), ...(removals.data || []).map(x=>({...x,kind:"Removal",detail:x.reason}))].sort((x,y)=>new Date(y.created_at)-new Date(x.created_at));
+      const canSuspend = app.status === "approved";
+      const canReinstate = app.status === "suspended";
+      const statusAction = canSuspend
+        ? `<button type="button" onclick="adminChangeAdvertiserStatus('${app.user_id}','suspended')" class="bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Suspend advertiser</button>`
+        : canReinstate
+          ? `<button type="button" onclick="adminChangeAdvertiserStatus('${app.user_id}','reinstated')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-lg">Reinstate advertiser</button>`
+          : `<p class="text-xs text-slate-500">Account actions are available only for approved or suspended advertisers.</p>`;
+      const historyHtml = suspensionHistory.error
+        ? `<p class="text-xs text-rose-700">Could not load account history: ${escapeAdminText(suspensionHistory.error.message)}</p>`
+        : (suspensionHistory.data || []).length
+          ? `<div class="space-y-2">${suspensionHistory.data.map(h=>`<div class="border rounded-lg p-3 text-xs"><div class="flex flex-wrap justify-between gap-2"><strong class="${h.action === "suspended" ? "text-rose-700" : "text-emerald-700"}">${h.action === "suspended" ? "Account suspended" : "Account reinstated"}</strong><span class="text-slate-400">${h.created_at ? new Date(h.created_at).toLocaleString("en-NG") : "Date unavailable"}</span></div><p class="text-slate-700 mt-1">${escapeAdminText(h.reason)}</p><p class="text-[10px] text-slate-400 mt-1">Administrator: ${escapeAdminText(h.performed_by)}</p></div>`).join("")}</div>`
+          : '<p class="text-xs text-slate-500">No suspension or reinstatement actions recorded.</p>';
       box.innerHTML = `<div class="flex flex-wrap justify-between items-start gap-3 mb-4"><div><p class="text-xs font-bold uppercase tracking-wide text-opc-purple">Advertiser profile</p><h3 class="text-xl font-bold text-slate-900 mt-1">${escapeAdminText(app.full_name || "Advertiser")}</h3><p class="text-[11px] text-slate-500 break-all">Account ID: ${escapeAdminText(userId)}</p></div><button type="button" onclick="document.getElementById('opc-admin-advertiser-profile').classList.add('hidden')" class="border rounded-lg px-3 py-2 text-xs font-bold">Close profile</button></div>
-        <div class="grid sm:grid-cols-2 gap-3 mb-5"><div class="bg-slate-50 rounded-xl p-3 text-xs"><p><strong>Account type:</strong> ${escapeAdminText(app.account_type)}</p><p class="mt-1"><strong>Status:</strong> ${escapeAdminText(app.status)}</p><p class="mt-1"><strong>Community:</strong> ${escapeAdminText(app.community)}</p></div><div class="bg-slate-50 rounded-xl p-3 text-xs"><p><strong>Phone:</strong> ${escapeAdminText(app.phone_number)}</p><p class="mt-1"><strong>WhatsApp:</strong> ${escapeAdminText(app.whatsapp_number || "Not provided")}</p><p class="mt-1"><strong>Registered:</strong> ${app.created_at ? new Date(app.created_at).toLocaleDateString("en-NG") : "Unknown"}</p></div></div>
+        <div class="grid sm:grid-cols-2 gap-3 mb-4"><div class="bg-slate-50 rounded-xl p-3 text-xs"><p><strong>Account type:</strong> ${escapeAdminText(app.account_type)}</p><p class="mt-1"><strong>Status:</strong> <span class="font-bold">${escapeAdminText(app.status)}</span></p><p class="mt-1"><strong>Community:</strong> ${escapeAdminText(app.community)}</p></div><div class="bg-slate-50 rounded-xl p-3 text-xs"><p><strong>Phone:</strong> ${escapeAdminText(app.phone_number)}</p><p class="mt-1"><strong>WhatsApp:</strong> ${escapeAdminText(app.whatsapp_number || "Not provided")}</p><p class="mt-1"><strong>Registered:</strong> ${app.created_at ? new Date(app.created_at).toLocaleDateString("en-NG") : "Unknown"}</p></div></div>
+        <div class="bg-slate-50 border rounded-xl p-4 mb-5"><h4 class="font-bold text-sm text-slate-900 mb-1">Account management</h4><p class="text-xs text-slate-600 mb-3">${canSuspend ? "Suspending this advertiser will block new property submissions and requests. Existing listings and records will be preserved." : canReinstate ? "Reinstatement returns this account to Approved. Existing unavailable properties will not automatically become public." : "This account is not currently eligible for suspension or reinstatement."}</p><div class="flex flex-wrap gap-2">${statusAction}</div></div>
+        <h4 class="font-bold text-sm text-slate-900 mb-2">Suspension &amp; reinstatement history (${(suspensionHistory.data || []).length})</h4><div class="mb-5">${historyHtml}</div>
         <h4 class="font-bold text-sm text-slate-900 mb-2">Properties (${listings.length})</h4>${listings.length ? `<div class="space-y-2 mb-5">${listings.map(p=>`<div class="border rounded-lg p-3 text-xs"><div class="flex justify-between gap-2"><strong>${escapeAdminText(p.title || "Untitled listing")}</strong><span class="text-slate-500">${escapeAdminText(p.status)}${p.availability ? " · "+escapeAdminText(p.availability) : ""}</span></div><p class="text-slate-500 mt-1">${escapeAdminText([p.accommodation_type,p.community,p.town].filter(Boolean).join(" · "))} · ₦${Number(p.annual_rent||0).toLocaleString("en-NG")}</p><p class="text-[10px] text-slate-400 mt-1">${escapeAdminText(p.id)}</p></div>`).join("")}</div>` : '<p class="text-xs text-slate-500 mb-5">No property listings submitted.</p>'}
         <h4 class="font-bold text-sm text-slate-900 mb-2">Request history (${reqs.length})</h4>${reqs.length ? `<div class="space-y-2">${reqs.map(r=>`<div class="border rounded-lg p-3 text-xs"><div class="flex justify-between gap-2"><strong>${escapeAdminText(r.kind)}</strong><span>${escapeAdminText(r.status)}</span></div><p class="text-slate-600 mt-1">${escapeAdminText(r.detail || "No reason supplied")}</p><p class="text-[10px] text-slate-400 mt-1">${r.created_at ? new Date(r.created_at).toLocaleString("en-NG") : "Date unavailable"} · Property ${escapeAdminText(r.property_id)}</p></div>`).join("")}</div>` : '<p class="text-xs text-slate-500">No requests recorded for this advertiser.</p>'}`;
       box.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+
+    async function adminChangeAdvertiserStatus(userId, action) {
+      const isSuspend = action === "suspended";
+      const label = isSuspend ? "suspend" : "reinstate";
+      const reason = window.prompt(`Enter the reason for this action. This will be saved in the advertiser's account history:`);
+      if (reason === null) return;
+      if (!reason.trim()) {
+        showToast("A reason is required before this action can be saved.", "warning");
+        return;
+      }
+      const confirmed = window.confirm(`Are you sure you want to ${label} this advertiser?`);
+      if (!confirmed) return;
+      try {
+        const { data, error } = await opcSupabase.rpc("admin_change_advertiser_status", {
+          p_advertiser_user_id: userId,
+          p_action: action,
+          p_reason: reason.trim()
+        });
+        if (error) throw error;
+        showToast(data || (isSuspend ? "Advertiser suspended." : "Advertiser reinstated."), "success");
+        await Promise.all([loadAdminApplications(), updateAdminOverview()]);
+        await openAdminAdvertiserProfile(userId);
+      } catch (error) {
+        showToast(error.message || "Could not update advertiser account.", "warning");
+      }
     }
 
     async function refreshAdminDashboard() {
