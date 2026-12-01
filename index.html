@@ -808,10 +808,11 @@
         </nav>
         <section id="admin-section-overview" class="admin-section space-y-4">
           <div><h2 class="text-lg font-bold text-slate-900">Administration overview</h2><p class="text-xs text-slate-500 mt-1">A quick view of items requiring attention. Open a section to manage its records.</p></div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <button type="button" onclick="showAdminSection('advertisers')" class="text-left bg-white border rounded-xl p-4"><span class="block text-2xl font-extrabold text-slate-900" id="admin-overview-advertisers">—</span><span class="text-xs text-slate-500">Advertiser accounts</span></button>
+            <button type="button" onclick="showAdminSection('advertisers')" class="text-left bg-amber-50 border border-amber-200 rounded-xl p-4"><span class="block text-2xl font-extrabold text-amber-800" id="admin-overview-pending-advertisers">—</span><span class="text-xs font-semibold text-amber-800">Pending advertiser applications</span><span class="block text-[10px] text-amber-700 mt-1">Tap to review</span></button>
             <button type="button" onclick="showAdminSection('properties')" class="text-left bg-white border rounded-xl p-4"><span class="block text-2xl font-extrabold text-slate-900" id="admin-overview-properties">—</span><span class="text-xs text-slate-500">Pending listings</span></button>
-            <button type="button" onclick="showAdminSection('requests')" class="text-left bg-white border rounded-xl p-4"><span class="block text-2xl font-extrabold text-slate-900" id="admin-overview-requests">—</span><span class="text-xs text-slate-500">Pending requests</span></button>
+            <button type="button" onclick="showAdminSection('requests')" class="text-left bg-white border rounded-xl p-4"><span class="block text-2xl font-extrabold text-slate-900" id="admin-overview-requests">—</span><span class="text-xs text-slate-500">Pending property requests</span></button>
             <button type="button" onclick="showAdminSection('history')" class="text-left bg-white border rounded-xl p-4"><span class="block text-2xl font-extrabold text-slate-900" id="admin-overview-archived">—</span><span class="text-xs text-slate-500">Archived properties</span></button>
           </div>
           <div class="bg-white border rounded-xl p-4"><h3 class="font-bold text-sm text-slate-900 mb-2">Your work queue</h3><p class="text-xs text-slate-600">Start with pending advertiser applications, property submissions and requests. Completed decisions are kept separately under History &amp; archive.</p></div>
@@ -2623,8 +2624,9 @@
     }
 
     async function updateAdminOverview() {
-      const [advertisers, properties, edits, reactivations, removals, archived] = await Promise.all([
+      const [advertisers, pendingAdvertisers, properties, edits, reactivations, removals, archived] = await Promise.all([
         opcSupabase.from("opc_advertisers").select("user_id", {count:"exact", head:true}),
+        opcSupabase.from("opc_advertisers").select("user_id", {count:"exact", head:true}).eq("status", "pending"),
         opcSupabase.from("properties").select("id", {count:"exact", head:true}).eq("status", "pending_review"),
         opcSupabase.from("opc_property_edit_requests").select("id", {count:"exact", head:true}).eq("status", "pending_review"),
         opcSupabase.from("opc_property_reactivation_requests").select("id", {count:"exact", head:true}).eq("status", "pending_review"),
@@ -2633,6 +2635,7 @@
       ]);
       const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value == null ? "—" : String(value); };
       set("admin-overview-advertisers", advertisers.count);
+      set("admin-overview-pending-advertisers", pendingAdvertisers.count);
       set("admin-overview-properties", properties.count);
       set("admin-overview-requests", [edits.count, reactivations.count, removals.count].every(v => v == null) ? null : (edits.count || 0) + (reactivations.count || 0) + (removals.count || 0));
       set("admin-overview-archived", archived.count);
@@ -3110,7 +3113,7 @@
       if (userError || !userData.user) { showToast("Your administrator session has expired. Sign in again.", "warning"); await openOpcAdminDashboard(); return; }
       const { error } = await opcSupabase.from("opc_advertisers").update({ status: newStatus, reviewed_by: userData.user.id, reviewed_at: new Date().toISOString() }).eq("user_id", userId).eq("status", "pending");
       if (error) { showToast(`Could not update application: ${error.message}`, "warning"); return; }
-      showToast(`Advertiser application ${newStatus}.`, "success"); await loadAdminApplications();
+      showToast(`Advertiser application ${newStatus}.`, "success"); await Promise.all([loadAdminApplications(), updateAdminOverview()]);
     }
 
     opcSupabase.auth.onAuthStateChange((_event, session) => {
