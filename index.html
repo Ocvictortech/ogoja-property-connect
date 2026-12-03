@@ -840,7 +840,7 @@
               <label class="block text-xs font-semibold sm:col-span-2">Facebook page URL (optional)<input id="site-setting-facebook" type="url" placeholder="https://facebook.com/yourpage" class="mt-1 w-full border rounded-lg p-3 text-sm" /></label>
             </div>
             <div class="border-t pt-4"><h3 class="font-bold text-sm mb-2">Brand images</h3><p class="text-xs text-slate-500 mb-3">Upload a square logo and a square favicon. PNG, JPG, WEBP or SVG files up to 2 MB are accepted.</p><div class="grid sm:grid-cols-2 gap-4"><label class="block text-xs font-semibold">Website logo<input id="site-setting-logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="mt-2 block w-full text-xs"/><img id="site-setting-logo-preview" src="/opc-logo.svg" alt="Website logo preview" class="mt-2 w-20 h-20 object-contain border rounded-xl p-2"/></label><label class="block text-xs font-semibold">Favicon<input id="site-setting-favicon-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/x-icon" class="mt-2 block w-full text-xs"/><img id="site-setting-favicon-preview" src="/opc-favicon.svg" alt="Favicon preview" class="mt-2 w-14 h-14 object-contain border rounded-xl p-2"/></label></div></div>
-            <div class="flex flex-wrap gap-2"><button id="opc-site-settings-save" type="submit" class="bg-opc-purple hover:bg-purple-800 text-white font-bold text-sm rounded-xl px-5 py-3">Save website settings</button><button type="button" onclick="loadOpcSiteSettings(true)" class="border rounded-xl px-5 py-3 text-sm font-semibold">Reload saved settings</button></div>
+            <div class="flex flex-wrap gap-2"><button id="opc-site-settings-save" type="submit" class="bg-opc-purple hover:bg-purple-800 text-white font-bold text-sm rounded-xl px-5 py-3">Save website settings</button><button id="opc-site-settings-reload" type="button" onclick="loadOpcSiteSettings(true)" class="border rounded-xl px-5 py-3 text-sm font-semibold">Reload saved settings</button></div>
           </form>
         </section>
       </section>
@@ -1069,18 +1069,38 @@
 
     async function loadOpcSiteSettings(showMessage = false) {
       const status = document.getElementById("opc-site-settings-status");
-      const { data, error } = await opcSupabase.from("opc_site_settings").select("settings").eq("id", 1).maybeSingle();
-      if (error) {
-        console.warn("OPC site settings could not be loaded:", error.message);
-        if (status && showMessage) { status.textContent = "Site settings table is not ready. Run the supplied Supabase SQL setup first. " + error.message; status.className = "rounded-lg p-3 text-xs bg-amber-50 text-amber-900"; status.classList.remove("hidden"); }
-        applyOpcSiteSettings(OPC_DEFAULT_SETTINGS);
-        populateOpcSiteSettingsForm(OPC_DEFAULT_SETTINGS);
+      const reloadButton = document.getElementById("opc-site-settings-reload");
+      const originalButtonText = reloadButton ? reloadButton.textContent : "Reload saved settings";
+      if (showMessage && reloadButton) { reloadButton.disabled = true; reloadButton.textContent = "Reloading..."; }
+      if (status && showMessage) { status.textContent = "Retrieving the latest saved website settings..."; status.className = "rounded-lg p-3 text-xs bg-blue-50 text-blue-800"; status.classList.remove("hidden"); }
+      try {
+        if (!opcSupabase) throw new Error("The Supabase connection is not available. Please refresh the page and sign in again.");
+        const { data, error } = await opcSupabase.from("opc_site_settings").select("settings").eq("id", 1).maybeSingle();
+        if (error) throw error;
+        const latestSettings = data?.settings || OPC_DEFAULT_SETTINGS;
+        applyOpcSiteSettings(latestSettings);
+        populateOpcSiteSettingsForm(opcSiteSettings);
+        ["logo", "favicon"].forEach(kind => {
+          const fileInput = document.getElementById(`site-setting-${kind}-file`);
+          if (fileInput) fileInput.value = "";
+        });
+        if (status && showMessage) {
+          status.textContent = data?.settings ? "Reload complete. The form now shows the latest settings saved in the database." : "No saved settings record was found. Default website details have been loaded.";
+          status.className = "rounded-lg p-3 text-xs bg-emerald-50 text-emerald-800";
+          status.classList.remove("hidden");
+        }
+        return true;
+      } catch (error) {
+        console.warn("OPC site settings could not be reloaded:", error);
+        if (status && showMessage) {
+          status.textContent = "Could not reload saved settings. " + (error?.message || "Please refresh the page and try again.");
+          status.className = "rounded-lg p-3 text-xs bg-rose-50 text-rose-800";
+          status.classList.remove("hidden");
+        }
         return false;
+      } finally {
+        if (showMessage && reloadButton) { reloadButton.disabled = false; reloadButton.textContent = originalButtonText; }
       }
-      applyOpcSiteSettings(data?.settings || OPC_DEFAULT_SETTINGS);
-      populateOpcSiteSettingsForm(opcSiteSettings);
-      if (status && showMessage) { status.textContent = data?.settings ? "Saved website settings loaded." : "Default website details loaded. Save them after completing the database setup."; status.className = "rounded-lg p-3 text-xs bg-blue-50 text-blue-800"; status.classList.remove("hidden"); }
-      return true;
     }
 
     async function saveOpcSiteSettings(event) {
