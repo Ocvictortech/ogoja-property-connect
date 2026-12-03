@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ogoja Property Connect (OPC) — Find. Connect. Move in.</title>
+  <meta name="description" content="Discover accommodation and connect directly with property owners and agents in Ogoja, Cross River State." />
+  <meta name="theme-color" content="#1E3A8A" />
+  <link rel="icon" type="image/svg+xml" href="/opc-favicon.svg" />
+  <style id="opc-dynamic-brand-styles"></style>
   <!-- Tailwind CSS for clean, mobile-first responsive styling -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -59,35 +63,15 @@
 </head>
 <body class="bg-opc-bg text-slate-800 font-sans antialiased min-h-screen flex flex-col overflow-x-hidden">
 
-  <!-- ==================== DEMONSTRATION NOTICE BANNER ==================== -->
-  <div class="bg-slate-900 text-slate-200 text-[11px] sm:text-xs py-1.5 px-3 sm:px-4 text-center border-b border-slate-800 leading-snug">
-    <span class="inline-block bg-purple-600 text-white font-semibold px-1.5 py-0.5 rounded mr-1">PROTOTYPE DEMO</span>
-    Sample demonstration data for Ogoja, Cross River State.
-  </div>
-
   <!-- ==================== A. HEADER ==================== -->
   <header class="bg-white sticky top-0 z-40 border-b border-slate-200 shadow-sm w-full">
     <div class="max-w-6xl mx-auto px-2.5 sm:px-6 py-2 min-h-[3.75rem] flex items-center justify-between gap-1.5 sm:gap-3">
       <!-- OPC House & Connection Logo + Brand Name + Tagline -->
       <a href="#home" onclick="navigateTo('home')" class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1 group focus:outline-none">
-        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-opc-blue to-opc-purple flex items-center justify-center text-white shadow-sm shrink-0 group-hover:scale-105 transition-transform">
-          <!-- Custom SVG House + Connection Nodes Logo -->
-          <svg class="w-4 h-4 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 10.5L12 3l9 7.5" />
-            <path d="M5 9.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
-            <!-- Connection link nodes inside house -->
-            <circle cx="9.5" cy="14.5" r="1.5" fill="currentColor" />
-            <circle cx="14.5" cy="12.5" r="1.5" fill="currentColor" />
-            <line x1="10.8" y1="13.9" x2="13.2" y2="13.1" />
-          </svg>
-        </div>
+<img src="/opc-favicon.svg" alt="Ogoja Property Connect logo" class="w-10 h-10 sm:w-12 sm:h-12 object-contain shrink-0 group-hover:scale-105 transition-transform" />
         <div class="min-w-0 flex-1">
-          <span class="block font-extrabold text-opc-blue text-[12px] min-[360px]:text-[13.5px] sm:text-lg leading-tight tracking-tight truncate">
-            Ogoja Property Connect
-          </span>
-          <span class="block text-[10px] min-[360px]:text-[11px] font-medium text-opc-purple leading-tight truncate mt-0.5">
-            Find. Connect. Move in.
-          </span>
+          <span id="opc-brand-name" class="block font-extrabold text-opc-blue text-[12px] min-[360px]:text-[13.5px] sm:text-lg leading-tight tracking-tight truncate">Ogoja Property Connect</span>
+          <span id="opc-brand-tagline" class="block text-[10px] min-[360px]:text-[11px] font-medium text-opc-purple leading-tight truncate mt-0.5">Find. Connect. Move in.</span>
         </div>
       </a>
 
@@ -799,12 +783,13 @@
       <section id="admin-dashboard-panel" class="hidden">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-7"><div><p class="text-xs font-bold uppercase tracking-wider text-opc-purple mb-1">Private administration</p><h1 class="text-2xl font-bold text-slate-900">OPC Admin Dashboard</h1><p id="opc-admin-session-email" class="text-xs text-slate-500 mt-1"></p></div><div class="flex gap-2"><button type="button" onclick="refreshAdminDashboard()" class="border border-slate-300 rounded-xl px-4 py-2 text-xs font-bold">Refresh</button><button type="button" onclick="handleOpcAdminSignOut()" class="bg-slate-900 text-white rounded-xl px-4 py-2 text-xs font-bold">Sign out</button></div></div>
         <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 mb-5 text-xs text-blue-900">Access is checked against the <strong>opc_admins</strong> table in Supabase. Advertiser decisions are saved to the database.</div>
-        <nav class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-6" aria-label="Administrator dashboard sections">
+        <nav class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-6" aria-label="Administrator dashboard sections">
           <button type="button" onclick="showAdminSection('overview')" data-admin-tab="overview" class="admin-tab bg-opc-blue text-white rounded-xl px-3 py-3 text-xs font-bold">Overview</button>
           <button type="button" onclick="showAdminSection('advertisers')" data-admin-tab="advertisers" class="admin-tab bg-white border rounded-xl px-3 py-3 text-xs font-bold text-slate-700">Advertisers</button>
           <button type="button" onclick="showAdminSection('properties')" data-admin-tab="properties" class="admin-tab bg-white border rounded-xl px-3 py-3 text-xs font-bold text-slate-700">Properties</button>
           <button type="button" onclick="showAdminSection('requests')" data-admin-tab="requests" class="admin-tab bg-white border rounded-xl px-3 py-3 text-xs font-bold text-slate-700">Pending requests</button>
           <button type="button" onclick="showAdminSection('history')" data-admin-tab="history" class="admin-tab bg-white border rounded-xl px-3 py-3 text-xs font-bold text-slate-700 col-span-2 sm:col-span-1">History &amp; archive</button>
+          <button type="button" onclick="showAdminSection('settings')" data-admin-tab="settings" class="admin-tab bg-white border rounded-xl px-3 py-3 text-xs font-bold text-slate-700 col-span-2 sm:col-span-1">Site Settings</button>
         </nav>
         <section id="admin-section-overview" class="admin-section space-y-4">
           <div><h2 class="text-lg font-bold text-slate-900">Administration overview</h2><p class="text-xs text-slate-500 mt-1">A quick view of items requiring attention. Open a section to manage its records.</p></div>
@@ -839,6 +824,25 @@
           <div class="bg-white border rounded-xl p-4"><div class="flex items-center justify-between gap-3 mb-3"><h3 class="text-sm font-bold text-slate-900">Archived properties</h3><span id="opc-admin-archive-count" class="text-xs font-semibold text-slate-500">Loading...</span></div><div id="opc-admin-archive-list" class="space-y-3"><div class="text-sm text-slate-500">Loading archive history...</div></div></div>
           <div class="bg-white border rounded-xl p-4"><h3 class="text-sm font-bold text-slate-900 mb-2">Completed request records</h3><p class="text-xs text-slate-500">Completed request records remain available in the request sections for now. The next refinement will separate pending and completed records and add controlled history clearing.</p></div>
         </section>
+        <section id="admin-section-settings" class="admin-section hidden space-y-4">
+          <div><h2 class="text-lg font-bold text-slate-900">Website settings</h2><p class="text-xs text-slate-500 mt-1">Update public contact details, brand identity and website information. Changes are stored in Supabase.</p></div>
+          <form id="opc-site-settings-form" onsubmit="saveOpcSiteSettings(event)" class="bg-white border rounded-2xl p-4 sm:p-6 space-y-5">
+            <div id="opc-site-settings-status" class="hidden rounded-lg p-3 text-xs"></div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <label class="block text-xs font-semibold">Website name<input id="site-setting-name" required maxlength="100" class="mt-1 w-full border rounded-lg p-3 text-sm" /></label>
+              <label class="block text-xs font-semibold">Tagline<input id="site-setting-tagline" required maxlength="140" class="mt-1 w-full border rounded-lg p-3 text-sm" /></label>
+              <label class="block text-xs font-semibold">Public email<input id="site-setting-email" type="email" required class="mt-1 w-full border rounded-lg p-3 text-sm" /></label>
+              <label class="block text-xs font-semibold">WhatsApp number<input id="site-setting-whatsapp" required inputmode="tel" placeholder="07000000000" class="mt-1 w-full border rounded-lg p-3 text-sm" /></label>
+              <label class="block text-xs font-semibold sm:col-span-2">Website description<textarea id="site-setting-description" rows="3" maxlength="500" class="mt-1 w-full border rounded-lg p-3 text-sm"></textarea></label>
+              <label class="block text-xs font-semibold">Primary brand colour<input id="site-setting-primary" type="color" class="mt-1 w-full h-11 border rounded-lg p-1" /></label>
+              <label class="block text-xs font-semibold">Accent brand colour<input id="site-setting-accent" type="color" class="mt-1 w-full h-11 border rounded-lg p-1" /></label>
+              <label class="block text-xs font-semibold sm:col-span-2">About OPC<textarea id="site-setting-about" rows="4" maxlength="1200" class="mt-1 w-full border rounded-lg p-3 text-sm"></textarea></label>
+              <label class="block text-xs font-semibold sm:col-span-2">Facebook page URL (optional)<input id="site-setting-facebook" type="url" placeholder="https://facebook.com/yourpage" class="mt-1 w-full border rounded-lg p-3 text-sm" /></label>
+            </div>
+            <div class="border-t pt-4"><h3 class="font-bold text-sm mb-2">Brand images</h3><p class="text-xs text-slate-500 mb-3">Upload a square logo and a square favicon. PNG, JPG, WEBP or SVG files up to 2 MB are accepted.</p><div class="grid sm:grid-cols-2 gap-4"><label class="block text-xs font-semibold">Website logo<input id="site-setting-logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="mt-2 block w-full text-xs"/><img id="site-setting-logo-preview" src="/opc-logo.svg" alt="Website logo preview" class="mt-2 w-20 h-20 object-contain border rounded-xl p-2"/></label><label class="block text-xs font-semibold">Favicon<input id="site-setting-favicon-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/x-icon" class="mt-2 block w-full text-xs"/><img id="site-setting-favicon-preview" src="/opc-favicon.svg" alt="Favicon preview" class="mt-2 w-14 h-14 object-contain border rounded-xl p-2"/></label></div></div>
+            <div class="flex flex-wrap gap-2"><button id="opc-site-settings-save" type="submit" class="bg-opc-purple hover:bg-purple-800 text-white font-bold text-sm rounded-xl px-5 py-3">Save website settings</button><button type="button" onclick="loadOpcSiteSettings(true)" class="border rounded-xl px-5 py-3 text-sm font-semibold">Reload saved settings</button></div>
+          </form>
+        </section>
       </section>
     </div>
 
@@ -850,18 +854,11 @@
       <!-- Brand Summary -->
       <div>
         <div class="flex items-center gap-2 mb-3">
-          <div class="w-8 h-8 rounded-lg bg-opc-purple flex items-center justify-center text-white">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M3 10.5L12 3l9 7.5" />
-              <path d="M5 9.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
-            </svg>
-          </div>
-          <span class="font-bold text-white text-base">Ogoja Property Connect</span>
+          <img src="/opc-favicon.svg" alt="" class="w-9 h-9 object-contain" />
+          <span id="opc-footer-brand-name" class="font-bold text-white text-base">Ogoja Property Connect</span>
         </div>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          Connecting prospective tenants directly with landlords and property agents across Igoli, Ogoja, and Cross River State.
-        </p>
-        <p class="text-xs font-semibold text-purple-400 mt-2">Find. Connect. Move in.</p>
+        <p id="opc-footer-about" class="text-xs text-slate-400 leading-relaxed">Connecting prospective tenants directly with landlords and property agents across Igoli, Ogoja, and Cross River State.</p>
+        <p id="opc-footer-tagline" class="text-xs font-semibold text-purple-400 mt-2">Find. Connect. Move in.</p>
       </div>
 
       <!-- About OPC -->
@@ -888,18 +885,16 @@
       <!-- Contact & Privacy -->
       <div>
         <h4 class="text-white font-semibold text-sm mb-3">Contact &amp; Privacy</h4>
-        <p class="text-xs text-slate-400 mb-2">
-          Demo Support Desk: Igoli, Ogoja LGA, Cross River State, Nigeria.
-        </p>
+        <p class="text-xs text-slate-400 mb-2">Ogoja, Cross River State, Nigeria.</p>
+        <p class="text-xs mb-2"><a id="opc-footer-email" href="mailto:goodworksolutionsconsulting@gmail.com" class="hover:text-white">goodworksolutionsconsulting@gmail.com</a></p>
+        <p class="text-xs mb-3"><a id="opc-footer-whatsapp" href="https://wa.me/2347088920908" target="_blank" rel="noopener noreferrer" class="hover:text-white">WhatsApp: 07088920908</a></p>
         <p class="text-[11px] text-slate-500 leading-relaxed">
-          <strong>Privacy Information:</strong> Provider phone numbers are shown only on individual property pages for legitimate rental enquiries. Demo listings use fictional placeholder contacts.
+          <strong>Privacy Information:</strong> Provider contact details are displayed on approved property listings to support direct rental enquiries. Please use them responsibly.
         </p>
       </div>
     </div>
 
-    <div class="border-t border-slate-800 py-4 px-4 text-center text-xs text-slate-500">
-      &copy; 2026 Ogoja Property Connect (OPC). Find. Connect. Move in.
-    </div>
+    <div class="border-t border-slate-800 py-4 px-4 text-center text-xs text-slate-500"><span id="opc-footer-copyright">&copy; 2026 Ogoja Property Connect (OPC). Find. Connect. Move in.</span></div>
   </footer>
 
   <!-- Supabase JavaScript client for secure user authentication and database access -->
@@ -952,216 +947,10 @@
     ];
 
     /**
-     * 3. SAMPLE DEMONSTRATION PROPERTIES
-     * Standardized listing status lifecycle:
-     * "Pending Review" | "Approved" | "Rejected" | "Unavailable"
-     * Public visibility rule: ONLY properties where status === "Approved" are shown publicly.
+     * Public listings are loaded from approved, available Supabase records only.
      */
-    let properties = [
-      {
-        id: "OPC-101",
-        title: "Tiled Self-Contained Apartment",
-        category: "Self-contained",
-        state: "Cross River State",
-        town: "Ogoja",
-        community: "Igoli",
-        landmark: "Off Hospital Road, near Igoli Central Junction",
-        annualRent: 160000,
-        agreementFee: 15000,
-        agencyFee: 15000,
-        cautionFee: 10000,
-        otherChargesAmount: 5000,
-        otherChargesNote: "Annual compound security & sanitation levy",
-        description: "SAMPLE DEMO LISTING: Newly renovated self-contained room with private kitchen slab, modern bathroom, full floor tiles, and steady borehole water inside a fenced, gated compound in Igoli.",
-        facilities: ["Borehole Water", "Fenced & Gated", "Tiled Floors", "Private Kitchenette", "Prepaid Meter"],
-        status: "Approved", // Pending Review | Approved | Rejected | Unavailable
-        provider: {
-          name: "Demo Landlord A (Sample)",
-          type: "Landlord",
-          phone: "08000000101",
-          whatsapp: "2348000000101",
-          isDemoContact: true
-        },
-        images: [
-          "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80",
-          "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=900&q=80",
-          "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80"
-        ]
-      },
-      {
-        id: "OPC-102",
-        title: "Two-Bedroom Flat with Parking",
-        category: "Two-bedroom flat",
-        state: "Cross River State",
-        town: "Ogoja",
-        community: "Igoli",
-        landmark: "Behind St. Benedict Cathedral Axis, Igoli",
-        annualRent: 320000,
-        agreementFee: 30000,
-        agencyFee: 30000,
-        cautionFee: 20000,
-        otherChargesAmount: 0,
-        otherChargesNote: "",
-        description: "SAMPLE DEMO LISTING: Comfortable two-bedroom family flat featuring a spacious sitting room, dining corner, two toilets/baths, cross ventilation, and ample compound parking.",
-        facilities: ["2 Toilets & Baths", "Compound Parking", "Running Water", "POP / PVC Ceiling", "Calm Neighbourhood"],
-        status: "Approved",
-        provider: {
-          name: "Demo Property Agency B (Sample)",
-          type: "Agent",
-          phone: "08000000102",
-          whatsapp: "2348000000102",
-          isDemoContact: true
-        },
-        images: [
-          "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80",
-          "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=900&q=80",
-          "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80"
-        ]
-      },
-      {
-        id: "OPC-103",
-        title: "Clean Single Room in Fenced Yard",
-        category: "Single room",
-        state: "Cross River State",
-        town: "Ogoja",
-        community: "Abakpa",
-        landmark: "Near Abakpa Market Road",
-        annualRent: 75000,
-        agreementFee: 7500,
-        agencyFee: 0,
-        cautionFee: 0,
-        otherChargesAmount: 0,
-        otherChargesNote: "",
-        description: "SAMPLE DEMO LISTING: Neat and affordable single room directly from the landlord with agreement fee only. Shared clean conveniences and reliable borehole water supply.",
-        facilities: ["Burglary Proof Windows", "Clean Shared Conveniences", "Water Supply", "Close to Main Road"],
-        status: "Approved",
-        provider: {
-          name: "Demo Landlord C (Sample)",
-          type: "Landlord",
-          phone: "08000000103",
-          whatsapp: "2348000000103",
-          isDemoContact: true
-        },
-        images: [
-          "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=900&q=80",
-          "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80"
-        ]
-      },
-      {
-        id: "OPC-104",
-        title: "One-Bedroom Flat (Room & Parlour)",
-        category: "One-bedroom flat",
-        state: "Cross River State",
-        town: "Ogoja",
-        community: "Ishibori",
-        landmark: "Off Ishibori Palace Road",
-        annualRent: 220000,
-        agreementFee: 0,
-        agencyFee: 0,
-        cautionFee: 0,
-        otherChargesAmount: 0,
-        otherChargesNote: "",
-        description: "SAMPLE DEMO LISTING: Direct landlord letting with zero agency, agreement, or caution fees. Well-finished room and parlour self-contained flat with separate kitchen and tiled floors.",
-        facilities: ["Separate Kitchen", "Visitor Toilet", "Fenced Compound", "Tiled Throughout", "Borehole"],
-        status: "Approved",
-        provider: {
-          name: "Demo Landlord D (Sample)",
-          type: "Landlord",
-          phone: "08000000104",
-          whatsapp: "2348000000104",
-          isDemoContact: true
-        },
-        images: [
-          "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=900&q=80",
-          "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=900&q=80"
-        ]
-      },
-      {
-        id: "OPC-105",
-        title: "Three-Bedroom Family Bungalow",
-        category: "Three-bedroom flat",
-        state: "Cross River State",
-        town: "Ogoja",
-        community: "Ndok",
-        landmark: "Along Ndok Junction — Igoli Link Road",
-        annualRent: 450000,
-        agreementFee: 45000,
-        agencyFee: 45000,
-        cautionFee: 30000,
-        otherChargesAmount: 0,
-        otherChargesNote: "",
-        description: "SAMPLE DEMO LISTING: Spacious three-bedroom bungalow with en-suite master bedroom, large kitchen with store, front veranda, and private gated compound.",
-        facilities: ["Master En-suite", "Kitchen Store", "Private Gate", "Overhead Water Tank", "3-Car Parking"],
-        status: "Approved",
-        provider: {
-          name: "Demo Landlord E (Sample)",
-          type: "Landlord",
-          phone: "08000000105",
-          whatsapp: "2348000000105",
-          isDemoContact: true
-        },
-        images: [
-          "https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=900&q=80",
-          "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80"
-        ]
-      },
-      {
-        id: "OPC-106",
-        title: "Furnished Studio Quarters (GRA)",
-        category: "Other residential accommodation",
-        state: "Cross River State",
-        town: "Ogoja",
-        community: "Igoli",
-        landmark: "GRA Phase 1 Axis, Igoli",
-        annualRent: 380000,
-        agreementFee: 20000,
-        agencyFee: 0,
-        cautionFee: 25000,
-        otherChargesAmount: 0,
-        otherChargesNote: "",
-        description: "SAMPLE DEMO LISTING: Quiet residential boys' quarters studio apartment in GRA Igoli (currently marked Unavailable).",
-        facilities: ["Solar Inverter Ready", "Serene GRA Location", "Water Heater", "Gated Security"],
-        status: "Unavailable",
-        provider: {
-          name: "Demo Landlord F (Sample)",
-          type: "Landlord",
-          phone: "08000000106",
-          whatsapp: "2348000000106",
-          isDemoContact: true
-        },
-        images: [
-          "https://images.unsplash.com/photo-1536376072261-38c75010e6c9?auto=format&fit=crop&w=900&q=80"
-        ]
-      },
-      {
-        id: "OPC-107",
-        title: "Painted Self-Contained Near College",
-        category: "Self-contained",
-        state: "Cross River State",
-        town: "Ogoja",
-        community: "Igoli",
-        landmark: "Near School of Nursing Axis, Igoli",
-        annualRent: 145000,
-        agreementFee: 15000,
-        agencyFee: 0,
-        cautionFee: 0,
-        otherChargesAmount: 0,
-        otherChargesNote: "",
-        description: "SAMPLE PENDING SUBMISSION: Newly painted self-contained room awaiting OPC administrator review before public listing.",
-        facilities: ["Borehole Water", "Tiled Floor", "Fenced Yard"],
-        status: "Pending Review",
-        provider: {
-          name: "Demo Applicant G (Sample)",
-          type: "Agent",
-          phone: "08000000107",
-          whatsapp: "2348000000107",
-          isDemoContact: true
-        },
-        images: [
-          "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80"
-        ]
-      }
-    ];
+    // Public listings are loaded exclusively from approved, available Supabase records.
+    let properties = [];
 
     // Application Filter & Navigation State
     let state = {
@@ -1186,25 +975,158 @@
       return Boolean(prop && prop.status === "Approved");
     }
 
-    // Load any locally saved prototype submissions from previous sessions
-    function loadStoredSubmissions() {
-      try {
-        const stored = JSON.parse(localStorage.getItem("opc_prototype_submissions") || "[]");
-        if (Array.isArray(stored) && stored.length > 0) {
-          stored.forEach(item => {
-            if (!properties.some(existing => existing.id === item.id)) {
-              properties.unshift(item);
-            }
-          });
-        }
-      } catch (e) {
-        // Ignore storage read issues in restricted browser modes
+    // Prototype submissions are intentionally not loaded. Public listings come only from Supabase.
+
+
+    // ==================== PUBLIC WEBSITE SETTINGS ====================
+    const OPC_DEFAULT_SETTINGS = {
+      site_name: "Ogoja Property Connect",
+      tagline: "Find. Connect. Move in.",
+      email: "goodworksolutionsconsulting@gmail.com",
+      whatsapp: "07088920908",
+      description: "Discover accommodation and connect directly with property owners and agents in Ogoja, Cross River State.",
+      about: "Ogoja Property Connect helps people discover accommodation and connect directly with property owners and agents in Ogoja, Cross River State.",
+      primary_color: "#1E3A8A",
+      accent_color: "#6D28D9",
+      facebook_url: "",
+      logo_url: "/opc-logo.svg",
+      favicon_url: "/opc-favicon.svg"
+    };
+    let opcSiteSettings = { ...OPC_DEFAULT_SETTINGS };
+
+    function normalizeOpcPhone(value) {
+      let digits = String(value || "").replace(/\D/g, "");
+      if (digits.startsWith("0")) digits = "234" + digits.slice(1);
+      if (digits.startsWith("234")) return digits;
+      return digits;
+    }
+
+    function applyOpcSiteSettings(settings) {
+      opcSiteSettings = { ...OPC_DEFAULT_SETTINGS, ...(settings || {}) };
+      document.title = `${opcSiteSettings.site_name} — ${opcSiteSettings.tagline}`;
+      const descriptionMeta = document.querySelector('meta[name="description"]');
+      if (descriptionMeta) descriptionMeta.content = opcSiteSettings.description;
+      const brandName = document.getElementById("opc-brand-name");
+      const brandTagline = document.getElementById("opc-brand-tagline");
+      const brandMark = document.querySelector("header a[href='#home'] img");
+      const footerMark = document.querySelector("footer img[alt='']");
+      const faviconLink = document.querySelector("link[rel='icon']");
+      if (brandMark) brandMark.src = opcSiteSettings.logo_url || "/opc-logo.svg";
+      if (footerMark) footerMark.src = opcSiteSettings.favicon_url || "/opc-favicon.svg";
+      if (faviconLink) faviconLink.href = opcSiteSettings.favicon_url || "/opc-favicon.svg";
+      if (brandName) brandName.textContent = opcSiteSettings.site_name;
+      if (brandTagline) brandTagline.textContent = opcSiteSettings.tagline;
+      const footerName = document.getElementById("opc-footer-brand-name");
+      const footerTagline = document.getElementById("opc-footer-tagline");
+      const footerAbout = document.getElementById("opc-footer-about");
+      const footerCopyright = document.getElementById("opc-footer-copyright");
+      if (footerName) footerName.textContent = opcSiteSettings.site_name;
+      if (footerTagline) footerTagline.textContent = opcSiteSettings.tagline;
+      if (footerAbout) footerAbout.textContent = opcSiteSettings.about || opcSiteSettings.description;
+      if (footerCopyright) footerCopyright.textContent = `© ${new Date().getFullYear()} ${opcSiteSettings.site_name} (OPC). ${opcSiteSettings.tagline}`;
+      const primary = /^#[0-9A-Fa-f]{6}$/.test(opcSiteSettings.primary_color) ? opcSiteSettings.primary_color : "#1E3A8A";
+      const accent = /^#[0-9A-Fa-f]{6}$/.test(opcSiteSettings.accent_color) ? opcSiteSettings.accent_color : "#6D28D9";
+      const dynamicStyles = document.getElementById("opc-dynamic-brand-styles");
+      if (dynamicStyles) dynamicStyles.textContent = `.bg-opc-blue{background-color:${primary}!important}.text-opc-blue{color:${primary}!important}.border-opc-blue{border-color:${primary}!important}.bg-opc-purple{background-color:${accent}!important}.text-opc-purple{color:${accent}!important}.bg-opc-purple:hover{filter:brightness(.92)}`;
+      const email = document.getElementById("opc-footer-email");
+      const whatsapp = document.getElementById("opc-footer-whatsapp");
+      if (email) { email.textContent = opcSiteSettings.email; email.href = `mailto:${opcSiteSettings.email}`; }
+      if (whatsapp) { whatsapp.textContent = `WhatsApp: ${opcSiteSettings.whatsapp}`; whatsapp.href = `https://wa.me/${normalizeOpcPhone(opcSiteSettings.whatsapp)}`; }
+      document.documentElement.style.setProperty("--opc-primary", opcSiteSettings.primary_color);
+      document.documentElement.style.setProperty("--opc-accent", opcSiteSettings.accent_color);
+    }
+
+    function populateOpcSiteSettingsForm(settings) {
+      const fields = {name:"site_name",tagline:"tagline",email:"email",whatsapp:"whatsapp",description:"description",about:"about",primary:"primary_color",accent:"accent_color",facebook:"facebook_url"};
+      Object.entries(fields).forEach(([id,key]) => { const el=document.getElementById(`site-setting-${id}`); if(el) el.value=settings[key] || ""; });
+      const logoPreview=document.getElementById("site-setting-logo-preview");
+      const faviconPreview=document.getElementById("site-setting-favicon-preview");
+      if(logoPreview) logoPreview.src=settings.logo_url || "/opc-logo.svg";
+      if(faviconPreview) faviconPreview.src=settings.favicon_url || "/opc-favicon.svg";
+    }
+
+    ["logo", "favicon"].forEach(kind => {
+      document.addEventListener("change", event => {
+        if (event.target.id !== `site-setting-${kind}-file`) return;
+        const file = event.target.files?.[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) { showToast("Please choose an image smaller than 2 MB.", "warning"); event.target.value = ""; return; }
+        const preview = document.getElementById(`site-setting-${kind}-preview`);
+        if (preview) preview.src = URL.createObjectURL(file);
+      });
+    });
+
+    async function uploadOpcBrandAsset(kind, file) {
+      const allowed = ["image/png", "image/jpeg", "image/webp", "image/svg+xml", "image/x-icon"];
+      if (!allowed.includes(file.type) || file.size > 2 * 1024 * 1024) throw new Error(`Invalid ${kind} file. Use PNG, JPG, WEBP or SVG up to 2 MB.`);
+      const extension = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const path = `brand/${kind}.${extension}`;
+      const { error } = await opcSupabase.storage.from("opc-site-assets").upload(path, file, { upsert: true, contentType: file.type, cacheControl: "3600" });
+      if (error) throw error;
+      const { data } = opcSupabase.storage.from("opc-site-assets").getPublicUrl(path);
+      return data.publicUrl;
+    }
+
+    async function loadOpcSiteSettings(showMessage = false) {
+      const status = document.getElementById("opc-site-settings-status");
+      const { data, error } = await opcSupabase.from("opc_site_settings").select("settings").eq("id", 1).maybeSingle();
+      if (error) {
+        console.warn("OPC site settings could not be loaded:", error.message);
+        if (status && showMessage) { status.textContent = "Site settings table is not ready. Run the supplied Supabase SQL setup first. " + error.message; status.className = "rounded-lg p-3 text-xs bg-amber-50 text-amber-900"; status.classList.remove("hidden"); }
+        applyOpcSiteSettings(OPC_DEFAULT_SETTINGS);
+        populateOpcSiteSettingsForm(OPC_DEFAULT_SETTINGS);
+        return false;
       }
+      applyOpcSiteSettings(data?.settings || OPC_DEFAULT_SETTINGS);
+      populateOpcSiteSettingsForm(opcSiteSettings);
+      if (status && showMessage) { status.textContent = data?.settings ? "Saved website settings loaded." : "Default website details loaded. Save them after completing the database setup."; status.className = "rounded-lg p-3 text-xs bg-blue-50 text-blue-800"; status.classList.remove("hidden"); }
+      return true;
+    }
+
+    async function saveOpcSiteSettings(event) {
+      event.preventDefault();
+      const button = document.getElementById("opc-site-settings-save");
+      const status = document.getElementById("opc-site-settings-status");
+      const settings = {
+        site_name: document.getElementById("site-setting-name").value.trim(),
+        tagline: document.getElementById("site-setting-tagline").value.trim(),
+        email: document.getElementById("site-setting-email").value.trim(),
+        whatsapp: document.getElementById("site-setting-whatsapp").value.trim(),
+        description: document.getElementById("site-setting-description").value.trim(),
+        about: document.getElementById("site-setting-about").value.trim(),
+        primary_color: document.getElementById("site-setting-primary").value,
+        accent_color: document.getElementById("site-setting-accent").value,
+        facebook_url: document.getElementById("site-setting-facebook").value.trim()
+      };
+      if (!settings.site_name || !settings.tagline || !settings.email || !settings.whatsapp) {
+        status.textContent = "Website name, tagline, email and WhatsApp number are required.";
+        status.className = "rounded-lg p-3 text-xs bg-rose-50 text-rose-800"; status.classList.remove("hidden"); return;
+      }
+      button.disabled = true; button.textContent = "Saving...";
+      try {
+        const logoFile = document.getElementById("site-setting-logo-file").files?.[0];
+        const faviconFile = document.getElementById("site-setting-favicon-file").files?.[0];
+        if (logoFile) settings.logo_url = await uploadOpcBrandAsset("logo", logoFile);
+        else settings.logo_url = opcSiteSettings.logo_url || "/opc-logo.svg";
+        if (faviconFile) settings.favicon_url = await uploadOpcBrandAsset("favicon", faviconFile);
+        else settings.favicon_url = opcSiteSettings.favicon_url || "/opc-favicon.svg";
+        const { error } = await opcSupabase.from("opc_site_settings").upsert({id:1, settings, updated_at:new Date().toISOString()}, {onConflict:"id"});
+        if (error) throw error;
+      } catch (error) {
+        button.disabled = false; button.textContent = "Save website settings";
+        status.textContent = "Could not save settings. Confirm the Supabase SQL setup and administrator access. " + error.message;
+        status.className = "rounded-lg p-3 text-xs bg-rose-50 text-rose-800"; status.classList.remove("hidden"); return;
+      }
+      button.disabled = false; button.textContent = "Save website settings";
+      applyOpcSiteSettings(settings);
+      status.textContent = "Website settings saved successfully.";
+      status.className = "rounded-lg p-3 text-xs bg-emerald-50 text-emerald-800"; status.classList.remove("hidden");
     }
 
     // ==================== INITIALIZATION ====================
     window.addEventListener("DOMContentLoaded", () => {
-      loadStoredSubmissions();
+      loadOpcSiteSettings(false);
+      try { localStorage.removeItem("opc_prototype_submissions"); } catch (e) {}
       populateLocationDropdown();
       renderCategoryPills();
       updateSavedBadge();
@@ -1257,7 +1179,6 @@
           type: row.provider_type || "",
           phone: row.phone_number || "",
           whatsapp: row.whatsapp_number || "",
-          isDemoContact: false
         },
         status: "Approved",
         availability: "Available",
@@ -2171,13 +2092,6 @@
                   Direct contact for inspection &amp; rental enquiries
                 </p>
 
-                ${
-                  prop.provider.isDemoContact
-                    ? `<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 mb-4">
-                        <strong>Demonstration Contact:</strong> Fictional number (${prop.provider.phone}) shown for prototype testing. Live listings added via the Advertise form will launch real WhatsApp &amp; phone calls.
-                      </div>`
-                    : ""
-                }
 
                 <div class="space-y-3">
                   <!-- Contact on WhatsApp Button -->
@@ -2185,7 +2099,6 @@
                     href="${whatsappHref}"
                     target="_blank"
                     rel="noopener noreferrer"
-                    onclick="${prop.provider.isDemoContact ? "event.preventDefault(); showToast('Demo listing: WhatsApp link would open for ' + '" + prop.provider.phone + "', 'warning');" : ""}"
                     class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2"
                   >
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -2197,7 +2110,6 @@
                   <!-- Call Landlord or Agent Button -->
                   <a
                     href="${telHref}"
-                    onclick="${prop.provider.isDemoContact ? "event.preventDefault(); showToast('Demo listing: Phone dialer would call ' + '" + prop.provider.phone + "', 'warning');" : ""}"
                     class="w-full bg-opc-blue hover:bg-opc-blueDark text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2"
                   >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -2584,7 +2496,9 @@
       document.getElementById("admin-login-panel").classList.add("hidden");
       document.getElementById("admin-dashboard-panel").classList.remove("hidden");
       document.getElementById("opc-admin-session-email").textContent = user.email || "Authenticated administrator";
-      await refreshAdminDashboard(); return true;
+      await refreshAdminDashboard();
+      await loadOpcSiteSettings(false);
+      return true;
     }
 
     async function handleOpcAdminLogin(event) {
@@ -2619,6 +2533,7 @@
         const active = button.dataset.adminTab === section;
         button.className = `admin-tab rounded-xl px-3 py-3 text-xs font-bold ${active ? "bg-opc-blue text-white" : "bg-white border text-slate-700"}`;
       });
+      if (section === "settings") loadOpcSiteSettings(true);
       const profile = document.getElementById("opc-admin-advertiser-profile");
       if (section !== "advertisers" && profile) profile.classList.add("hidden");
     }
