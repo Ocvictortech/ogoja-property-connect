@@ -7,6 +7,12 @@
   <meta name="description" content="Discover accommodation and connect directly with property owners and agents in Ogoja, Cross River State." />
   <meta name="theme-color" content="#1E3A8A" />
   <link rel="icon" type="image/svg+xml" href="/opc-favicon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/opc-icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Ogoja Property" />
   <style id="opc-dynamic-brand-styles"></style>
   <!-- Tailwind CSS for clean, mobile-first responsive styling -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -3132,6 +3138,14 @@
       }
     });
 
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js", { scope: "/" })
+          .catch(error => console.warn("OPC app installation support could not be enabled:", error));
+      });
+    }
   </script>
 </body>
 </html>
