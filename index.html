@@ -671,7 +671,7 @@
           <div class="pt-4 border-t border-slate-100">
             <h2 class="text-base font-bold text-opc-blue mb-1">4. Property Photographs</h2>
             <p class="text-xs text-slate-500 mb-3">
-              Select clear property photos from your phone gallery. Each image must be JPG, PNG or WEBP and no larger than 5 MB.
+              Select up to 6 clear property photos. Each original image must be no larger than 5 MB. Images are automatically resized to a maximum of 1600 × 1600 pixels and converted to compressed JPEG before upload.
             </p>
 
             <!-- Accessible native file input (not display:none so Android WebViews/browsers open the picker reliably) -->
@@ -964,6 +964,10 @@
 
     // Temporary browser-held photo previews for the Advertise form
     let pendingAdPhotos = [];
+    const OPC_PHOTO_LIMIT = 6;
+    const OPC_PHOTO_MAX_ORIGINAL_BYTES = 5 * 1024 * 1024;
+    const OPC_PHOTO_TARGET_BYTES = 350 * 1024;
+    const OPC_PHOTO_MAX_DIMENSION = 1600;
 
     /**
      * CENTRALIZED PUBLIC VISIBILITY HELPER
@@ -2239,9 +2243,76 @@
       feedbackEl.classList.remove("hidden");
     }
 
-    function handlePhotoSelection(event) {
+    async function compressPropertyPhoto(file) {
+      if (!file || !file.type || !file.type.startsWith("image/")) {
+        throw new Error("This file is not a supported image.");
+      }
+
+      let source;
+      let sourceWidth;
+      let sourceHeight;
+      let cleanup = () => {};
+
+      if (typeof createImageBitmap === "function") {
+        try {
+          source = await createImageBitmap(file, { imageOrientation: "from-image" });
+        } catch (bitmapOptionError) {
+          source = await createImageBitmap(file);
+        }
+        sourceWidth = source.width;
+        sourceHeight = source.height;
+        cleanup = () => source.close && source.close();
+      } else {
+        source = await new Promise((resolve, reject) => {
+          const image = new Image();
+          const url = URL.createObjectURL(file);
+          image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+          image.onerror = () => { URL.revokeObjectURL(url); reject(new Error("The image could not be opened on this device.")); };
+          image.src = url;
+        });
+        sourceWidth = source.naturalWidth;
+        sourceHeight = source.naturalHeight;
+      }
+
+      try {
+        if (!sourceWidth || !sourceHeight) throw new Error("The selected image has invalid dimensions.");
+        const initialScale = Math.min(1, OPC_PHOTO_MAX_DIMENSION / Math.max(sourceWidth, sourceHeight));
+        let width = Math.max(1, Math.round(sourceWidth * initialScale));
+        let height = Math.max(1, Math.round(sourceHeight * initialScale));
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d", { alpha: false });
+        if (!context) throw new Error("Image compression is not supported by this browser.");
+
+        const encode = (quality) => new Promise((resolve, reject) => {
+          canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("The image could not be compressed.")), "image/jpeg", quality);
+        });
+
+        let blob;
+        const dimensions = [1, 0.9, 0.8, 0.7];
+        for (const dimensionScale of dimensions) {
+          canvas.width = Math.max(1, Math.round(width * dimensionScale));
+          canvas.height = Math.max(1, Math.round(height * dimensionScale));
+          context.fillStyle = "#ffffff";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(source, 0, 0, canvas.width, canvas.height);
+          for (const quality of [0.82, 0.72, 0.62, 0.52, 0.42]) {
+            blob = await encode(quality);
+            if (blob.size <= OPC_PHOTO_TARGET_BYTES) break;
+          }
+          if (blob && blob.size <= OPC_PHOTO_TARGET_BYTES) break;
+        }
+        if (!blob || !blob.size) throw new Error("The image compression failed. Please choose another photo.");
+        const safeBaseName = (file.name || "property-photo").replace(/\.[^.]+$/, "").replace(/[^a-z0-9_-]/gi, "-").slice(0, 60) || "property-photo";
+        return new File([blob], `${safeBaseName}.jpg`, { type: "image/jpeg", lastModified: Date.now() });
+      } finally {
+        cleanup();
+      }
+    }
+
+    async function handlePhotoSelection(event) {
       photoPickerOpened = false;
       const files = Array.from(event.target.files || []);
+      event.target.value = "";
       if (files.length === 0) {
         showPhotoFeedback("No photographs selected. Tap 'Upload Property Photos' to choose images from your device.");
         return;
@@ -2250,34 +2321,40 @@
       let unsupportedCount = 0;
       let oversizedCount = 0;
       let addedCount = 0;
+      let compressionErrors = 0;
       const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+      const remainingSlots = Math.max(0, OPC_PHOTO_LIMIT - pendingAdPhotos.length);
+      if (!remainingSlots) {
+        showPhotoFeedback("A maximum of 6 photographs is allowed per property. Remove a photo before adding another.");
+        return;
+      }
+      const candidates = files.slice(0, remainingSlots);
+      const excessCount = Math.max(0, files.length - candidates.length);
+      showPhotoFeedback("Preparing your photographs. Please keep this page open...");
 
-      files.forEach(file => {
-        if (!allowedTypes.includes(file.type)) {
-          unsupportedCount++;
-          return;
+      for (const file of candidates) {
+        if (!allowedTypes.includes(file.type)) { unsupportedCount++; continue; }
+        if (file.size > OPC_PHOTO_MAX_ORIGINAL_BYTES) { oversizedCount++; continue; }
+        try {
+          const compressedFile = await compressPropertyPhoto(file);
+          const objectUrl = URL.createObjectURL(compressedFile);
+          pendingAdPhotos.push({ name: file.name, url: objectUrl, file: compressedFile, originalSize: file.size });
+          addedCount++;
+        } catch (error) {
+          console.warn("OPC photo compression failed:", error);
+          compressionErrors++;
         }
-        if (file.size > 5 * 1024 * 1024) {
-          oversizedCount++;
-          return;
-        }
-        if (pendingAdPhotos.length >= 10) {
-          showPhotoFeedback("A maximum of 10 photographs is allowed per property.");
-          return;
-        }
-        const objectUrl = URL.createObjectURL(file);
-        pendingAdPhotos.push({ name: file.name, url: objectUrl, file });
-        addedCount++;
-      });
+      }
 
       const messages = [];
+      if (addedCount) messages.push(`${addedCount} photo(s) prepared and converted to JPEG. Target size is about 350 KB each.`);
       if (unsupportedCount) messages.push(`${unsupportedCount} unsupported file(s) skipped. Use JPG, PNG or WEBP.`);
-      if (oversizedCount) messages.push(`${oversizedCount} file(s) exceeded the 5 MB limit and were skipped.`);
-      if (pendingAdPhotos.length >= 10) messages.push("A maximum of 10 photographs is allowed per property.");
+      if (oversizedCount) messages.push(`${oversizedCount} original file(s) exceeded the 5 MB limit and were skipped.`);
+      if (compressionErrors) messages.push(`${compressionErrors} photo(s) could not be processed. Please try another image.`);
+      if (excessCount) messages.push(`${excessCount} extra file(s) skipped. A maximum of 6 photographs is allowed.`);
+      if (!messages.length) messages.push("No valid photographs were added.");
       showPhotoFeedback(messages.join(" "));
-
       renderAdPhotoPreviews();
-      event.target.value = "";
     }
 
     function removeAdPhoto(index) {
@@ -2385,7 +2462,7 @@
         if (otherChecked && otherChargesAmount <= 0) throw new Error("Please enter the Other charges amount or uncheck the box.");
         if (otherChecked && !otherChargesNote) throw new Error("Please enter a short description for Other charges.");
         if (!consent) throw new Error("Please tick the authorization and accuracy confirmation box before submitting.");
-        if (pendingAdPhotos.length > 10) throw new Error("You can upload a maximum of 10 photographs.");
+        if (pendingAdPhotos.length > OPC_PHOTO_LIMIT) throw new Error("You can upload a maximum of 6 photographs.");
 
         let formattedWA = whatsapp.replace(/\D/g, "");
         if (formattedWA.startsWith("0") && formattedWA.length === 11) formattedWA = "234" + formattedWA.slice(1);
@@ -2395,11 +2472,12 @@
         for (let i = 0; i < pendingAdPhotos.length; i++) {
           const photo = pendingAdPhotos[i];
           if (!photo.file) throw new Error("One selected photo is no longer available. Please select it again.");
-          if (photo.file.size > 5 * 1024 * 1024) throw new Error(`${photo.name} is larger than the 5 MB upload limit.`);
-          const extension = photo.file.type === "image/jpeg" ? "jpg" : photo.file.type === "image/png" ? "png" : "webp";
+          if (photo.file.size > OPC_PHOTO_MAX_ORIGINAL_BYTES) throw new Error(`${photo.name} exceeds the 5 MB upload limit.`);
+          if (photo.file.type !== "image/jpeg") throw new Error(`${photo.name} was not converted to JPEG. Please select it again.`);
+          const extension = "jpg";
           const objectPath = `${user.id}/${referenceId}/${i + 1}-${crypto.randomUUID()}.${extension}`;
           const { error: uploadError } = await opcSupabase.storage.from("pending-property-images").upload(objectPath, photo.file, {
-            cacheControl: "3600", upsert: false, contentType: photo.file.type
+            cacheControl: "3600", upsert: false, contentType: "image/jpeg"
           });
           if (uploadError) throw new Error(`Photo upload failed for ${photo.name}: ${uploadError.message}`);
           uploadedImagePaths.push(objectPath);
